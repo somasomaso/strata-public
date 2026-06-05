@@ -7,9 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview",
-    "migrate:chapter-html": "node scripts/migrate-chapter-html-to-tigris.mjs",
-    "migrate:chapter-html:dry-run": "node scripts/migrate-chapter-html-to-tigris.mjs --dry-run"
+    "preview": "vite preview"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.106.0",
@@ -22,8 +20,6 @@
     "three": "^0.184.0"
   },
   "devDependencies": {
-    "@aws-sdk/client-s3": "^3.758.0",
-    "@aws-sdk/s3-request-presigner": "^3.758.0",
     "@eslint/js": "^10.0.1",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
