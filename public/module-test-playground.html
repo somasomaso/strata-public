@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Strata API v2.0 Testing Playground</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0F172A;
+      --surface: #1E293B;
+      --surface-hover: #334155;
+      --border: #334155;
+      --text: #F8FAFC;
+      --text-muted: #94A3B8;
+      --accent: #6366F1;
+      --accent-hover: #4F46E5;
+      --accent-glow: rgba(99, 102, 241, 0.15);
+      --success: #10B981;
+      --success-glow: rgba(16, 185, 129, 0.15);
+      --warning: #F59E0B;
+      --warning-glow: rgba(245, 158, 11, 0.15);
+      --error: #EF4444;
+      --error-glow: rgba(239, 68, 68, 0.15);
+      --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    /* Light Theme support */
+    body.light-theme {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-hover: #F1F5F9;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --text-muted: #64748B;
+      --accent: #4F46E5;
+      --accent-glow: rgba(79, 70, 229, 0.1);
+      --accent-hover: #3730A3;
+      --success: #059669;
+      --success-glow: rgba(5, 150, 105, 0.1);
+      --warning: #D97706;
+      --warning-glow: rgba(217, 119, 6, 0.1);
+      --error: #DC2626;
+      --error-glow: rgba(220, 38, 38, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-display);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Premium Header */
+    .header {
+      background: linear-gradient(135deg, var(--surface) 0%, rgba(30, 41, 59, 0.7) 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: 0 10px 25px -10px rgba(0, 0, 0, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; width: 4px; height: 100%;
+      background: linear-gradient(to bottom, var(--accent), #EC4899);
+    }
+
+    .header-info h1 {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 4px;
+      background: linear-gradient(to right, #F8FAFC, #94A3B8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    body.light-theme .header-info h1 {
+      background: linear-gradient(to right, #0F172A, #475569);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header-info p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      background: var(--accent-glow);
+      color: var(--accent);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+    }
+
+    .status-badge.disconnected {
+      background: var(--error-glow);
+      color: var(--error);
+      border-color: rgba(239, 68, 68, 0.2);
+    }
+
+    .status-badge.connected {
+      background: var(--success-glow);
+      color: var(--success);
+      border-color: rgba(16, 185, 129, 0.2);
+    }
+
+    /* Warning for Standalone */
+    .alert-banner {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.15) 0%, rgba(239, 68, 68, 0.05) 100%);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      border-radius: 12px;
+      padding: 16px;
+      color: #FCA5A5;
+      font-size: 13px;
+      display: none;
+    }
+    body.light-theme .alert-banner {
+      color: #991B1B;
+      background: #FEE2E2;
+      border-color: #F87171;
+    }
+
+    /* Grid Layout */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 640px) {
+      .grid {
+        grid-template-columns: 1.2fr 0.8fr;
+      }
+    }
+
+    /* Card Panels */
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .card:hover {
+      border-color: rgba(99, 102, 241, 0.2);
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Action Groups */
+    .action-group {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .control-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .control-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .control-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      color: var(--text);
+    }
+
+    .control-inputs {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Form Fields */
+    input[type="text"],
+    input[type="number"],
+    select {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      flex: 1;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .btn-accent {
+      background-color: var(--accent);
+      color: white;
+    }
+    .btn-accent:hover { background-color: var(--accent-hover); }
+
+    .btn-success {
+      background-color: var(--success);
+      color: white;
+    }
+    .btn-success:hover { background-opacity: 0.9; }
+
+    .btn-warning {
+      background-color: var(--warning);
+      color: white;
+    }
+    .btn-warning:hover { background-opacity: 0.9; }
+
+    .btn-error {
+      background-color: var(--error);
+      color: white;
+    }
+    .btn-error:hover { background-opacity: 0.9; }
+
+    .btn-outline {
+      background-color: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-outline:hover {
+      background-color: var(--surface-hover);
+    }
+
+    /* Console logs */
+    .console-container {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 280px;
+    }
+
+    .console-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .console-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+    }
+
+    .console-clear {
+      font-size: 11px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .console-clear:hover {
+      color: var(--text);
+    }
+
+    .console-box {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      overflow-y: auto;
+      flex: 1;
+      height: 220px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      scrollbar-width: thin;
+    }
+
+    .console-row {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px dotted var(--border);
+      padding-bottom: 4px;
+    }
+    .console-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .console-time {
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .console-dir {
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .console-dir.in { color: var(--accent); }
+    .console-dir.out { color: var(--success); }
+    .console-dir.system { color: var(--warning); }
+
+    .console-msg {
+      word-break: break-all;
+    }
+
+    /* Context List */
+    .context-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .context-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 10px;
+      background: var(--bg);
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-family: var(--font-mono);
+    }
+
+    .context-key {
+      color: var(--text-muted);
+    }
+
+    .context-val {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* Notification Alerts inside module */
+    .notification-toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px 18px;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+      display: none;
+      align-items: center;
+      gap: 10px;
+      z-index: 10000;
+      animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes slideIn {
+      from { transform: translateY(-10px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Toast for incoming host events -->
+  <div id="toast" class="notification-toast">
+    <span style="font-size: 16px;">🔔</span>
+    <div id="toast-content" style="font-size: 13px; font-weight: 600;">Event Received</div>
+  </div>
+
+  <div class="container">
+    
+    <!-- Warning banner if loaded standalone outside iframe -->
+    <div class="alert-banner" id="alert-standalone">
+      ⚠️ <strong>Offline Mode (Standalone)</strong>: You are viewing this file directly. 
+      To test the parent-to-iframe communication bridge, upload this HTML template as a chapter file in the <strong>Course Editor</strong>, open the course in the <strong>Learning View</strong>, and interact with it there.
+    </div>
+
+    <!-- Premium Header -->
+    <header class="header">
+      <div class="header-info">
+        <h1>Strata Protocol v2.0 Testing Playground</h1>
+        <p>Interactive diagnostics module for testing all inbound & outbound Strata events.</p>
+      </div>
+      <div id="connection-status" class="status-badge disconnected">
+        Offline
+      </div>
+    </header>
+
+    <div class="grid">
+      
+      <!-- Controls Column -->
+      <div class="action-group">
+        
+        <!-- Outbound events (Iframe to Host) -->
+        <div class="card">
+          <div class="card-title">
+            <span style="color: var(--success);">⚡</span> Outbound events (Iframe ➔ Host)
+          </div>
+          
+          <div class="action-group">
+            
+            <!-- XP System -->
+            <div class="control-row">
+              <div class="control-label">
+                <span>Award XP</span>
+                <span style="color: var(--warning);" id="xp-max-label">max: 100</span>
+              </div>
+              <div class="control-inputs">
+                <input type="number" id="xp-earned" value="15" min="0" placeholder="Earned XP">
+                <input type="number" id="xp-max" value="" placeholder="Override max XP">
+                <button class="btn btn-warning" onclick="sendXp()">
+                  Strata.xp()
+                </button>
+              </div>
+            </div>
+
+            <!-- Star ratings -->
+            <div class="control-row">
+              <div class="control-label">
+                <span>Award Stars (1 - 3)</span>
+              </div>
+              <div class="control-inputs">
+                <select id="star-count">
+                  <option value="3">⭐⭐⭐ 3 Stars</option>
+                  <option value="2">⭐⭐ 2 Stars</option>
+                  <option value="1">⭐ 1 Star</option>
+                </select>
+                <button class="btn btn-warning" onclick="sendStars()">
+                  Strata.stars()
+                </button>
+              </div>
+            </div>
+
+            <!-- Lesson Completion -->
+            <div class="control-row">
+              <div class="control-label">
+                <span>Complete Lesson</span>
+              </div>
+              <div class="control-inputs">
+                <button class="btn btn-success" style="width: 100%;" onclick="sendComplete()">
+                  🥇 Strata.complete()
+                </button>
+              </div>
+            </div>
+
+            <!-- Scores -->
+            <div class="control-row">
+              <div class="control-label">
+                <span>Report Exercise Score</span>
+              </div>
+              <div class="control-inputs">
+                <input type="number" id="score-val" value="85" min="0" max="100" placeholder="Score">
+                <input type="number" id="score-max" value="100" min="0" placeholder="Max">
+                <button class="btn btn-success" onclick="sendScore()">
+                  Strata.score()
+                </button>
+              </div>
+            </div>
+
+            <!-- Progress tracker -->
+            <div class="control-row">
+              <div class="control-label">
+                <span>Exercise Progress Bar</span>
+              </div>
+              <div class="control-inputs">
+                <input type="number" id="progress-step" value="2" min="0" placeholder="Step">
+                <input type="number" id="progress-total" value="5" min="1" placeholder="Total">
+                <button class="btn btn-accent" onclick="sendProgress()">
+                  Strata.progress()
+                </button>
+              </div>
+            </div>
+
+            <!-- Custom error message banner -->
+            <div class="control-row">
+              <div class="control-label">
+                <span>Trigger Warning / Error Banner</span>
+              </div>
+              <div class="control-inputs">
+                <input type="text" id="err-code" value="ERR_COMPILATION" placeholder="Code">
+                <input type="text" id="err-msg" value="Missing parenthesis on line 42." placeholder="Message text">
+                <button class="btn btn-error" onclick="sendError()">
+                  Strata.error()
+                </button>
+              </div>
+            </div>
+
+            <!-- Logging tools -->
+            <div class="control-row">
+              <div class="control-label">
+                <span>Send Log Output</span>
+              </div>
+              <div class="control-inputs">
+                <select id="log-level">
+                  <option value="info">Info</option>
+                  <option value="success">Success</option>
+                  <option value="warning">Warning</option>
+                  <option value="error">Error</option>
+                </select>
+                <input type="text" id="log-msg" value="Playground validation check passed." placeholder="Message text">
+                <button class="btn btn-outline" onclick="sendLog()">
+                  Strata.log()
+                </button>
+              </div>
+            </div>
+
+            <!-- Analytics action track -->
+            <div class="control-row">
+              <div class="control-label">
+                <span>Analytics Track Event</span>
+              </div>
+              <div class="control-inputs">
+                <input type="text" id="track-action" value="click_tab" placeholder="Action">
+                <input type="text" id="track-target" value="dashboard_v2" placeholder="Target">
+                <button class="btn btn-outline" onclick="sendTrack()">
+                  Strata.track()
+                </button>
+              </div>
+            </div>
+
+            <!-- Bookmarks and hints -->
+            <div class="control-row">
+              <div class="control-label">
+                <span>Navigation & Utility Triggers</span>
+              </div>
+              <div class="control-inputs" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                <button class="btn btn-outline" onclick="sendRequestHint()">
+                  💡 Strata.requestHint()
+                </button>
+                <button class="btn btn-outline" onclick="sendBookmark()">
+                  🔖 Strata.bookmark()
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Logs / State Column -->
+      <div class="action-group">
+        
+        <!-- Live Console -->
+        <div class="card console-container">
+          <div class="console-header">
+            <span class="console-title">Live Message Stream</span>
+            <button class="console-clear" onclick="clearLogs()">Clear</button>
+          </div>
+          <div class="console-box" id="console">
+            <!-- Console log items populated here -->
+          </div>
+        </div>
+
+        <!-- Inbound Event Listeners -->
+        <div class="card">
+          <div class="card-title">
+            <span style="color: var(--accent);">📥</span> Host Commands Received
+          </div>
+          <div class="context-list">
+            <div class="context-item">
+              <span class="context-key">reveal:</span>
+              <span class="context-val" id="cmd-reveal">--</span>
+            </div>
+            <div class="context-item">
+              <span class="context-key">navigate:</span>
+              <span class="context-val" id="cmd-navigate">--</span>
+            </div>
+            <div class="context-item">
+              <span class="context-key">setTheme:</span>
+              <span class="context-val" id="cmd-theme">--</span>
+            </div>
+            <div class="context-item">
+              <span class="context-key">focus:</span>
+              <span class="context-val" id="cmd-focus">--</span>
+            </div>
+            <div class="context-item">
+              <span class="context-key">timeout:</span>
+              <span class="context-val" id="cmd-timeout">--</span>
+            </div>
+            <div class="context-item">
+              <span class="context-key">reset:</span>
+              <span class="context-val" id="cmd-reset">--</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Course Sync Context -->
+        <div class="card">
+          <div class="card-title">
+            <span>⚙️</span> Sync context (init)
+          </div>
+          <div class="context-list">
+            <div class="context-item">
+              <span class="context-key">strataVersion:</span>
+              <span class="context-val" id="ctx-version">--</span>
+            </div>
+            <div class="context-item">
+              <span class="context-key">chapterTitle:</span>
+              <span class="context-val" id="ctx-title">--</span>
+            </div>
+            <div class="context-item">
+              <span class="context-key">maxXp:</span>
+              <span class="context-val" id="ctx-maxxp">--</span>
+            </div>
+            <div class="context-item">
+              <span class="context-key">user:</span>
+              <span class="context-val" id="ctx-user">--</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    // Console log utility
+    function appendLog(direction, type, details) {
+      const con = document.getElementById('console');
+      const row = document.createElement('div');
+      row.className = 'console-row';
+      
+      const now = new Date();
+      const timeStr = [
+        String(now.getHours()).padStart(2, '0'),
+        String(now.getMinutes()).padStart(2, '0'),
+        String(now.getSeconds()).padStart(2, '0')
+      ].join(':');
+
+      const isDirectionIn = direction === 'in';
+      const isDirectionSystem = direction === 'system';
+      
+      let dirSymbol = '▶';
+      let dirClass = 'out';
+      if (isDirectionIn) {
+        dirSymbol = '◀';
+        dirClass = 'in';
+      } else if (isDirectionSystem) {
+        dirSymbol = '⚙️';
+        dirClass = 'system';
+      }
+
+      row.innerHTML = `
+        <span class="console-time">[${timeStr}]</span>
+        <span class="console-dir ${dirClass}">${dirSymbol} ${direction.toUpperCase()}</span>
+        <span class="console-msg"><strong>${type}</strong>: ${typeof details === 'object' ? JSON.stringify(details) : details}</span>
+      `;
+      con.appendChild(row);
+      con.scrollTop = con.scrollHeight;
+    }
+
+    function clearLogs() {
+      document.getElementById('console').innerHTML = '';
+      appendLog('system', 'Console cleared', '');
+    }
+
+    function showNotification(text) {
+      const toast = document.getElementById('toast');
+      const toastContent = document.getElementById('toast-content');
+      toastContent.innerText = text;
+      toast.style.display = 'flex';
+      setTimeout(() => {
+        toast.style.display = 'none';
+      }, 3500);
+    }
+
+    // Strata Interface Methods
+    function sendXp() {
+      if (window.Strata) {
+        const earned = parseInt(document.getElementById('xp-earned').value) || 0;
+        const maxInput = document.getElementById('xp-max').value;
+        const max = maxInput ? parseInt(maxInput) : undefined;
+        
+        window.Strata.xp(earned, max);
+        appendLog('out', 'Strata.xp', { earned, max });
+      } else {
+        appendLog('system', 'Error', 'window.Strata is not available');
+      }
+    }
+
+    function sendStars() {
+      if (window.Strata) {
+        const stars = parseInt(document.getElementById('star-count').value) || 1;
+        window.Strata.stars(stars);
+        appendLog('out', 'Strata.stars', { stars });
+      } else {
+        appendLog('system', 'Error', 'window.Strata is not available');
+      }
+    }
+
+    function sendComplete() {
+      if (window.Strata) {
+        window.Strata.complete();
+        appendLog('out', 'Strata.complete', {});
+      } else {
+        appendLog('system', 'Error', 'window.Strata is not available');
+      }
+    }
+
+    function sendScore() {
+      if (window.Strata) {
+        const score = parseInt(document.getElementById('score-val').value) || 0;
+        const max = parseInt(document.getElementById('score-max').value) || 100;
+        window.Strata.score(score, max);
+        appendLog('out', 'Strata.score', { score, maxScore: max });
+      } else {
+        appendLog('system', 'Error', 'window.Strata is not available');
+      }
+    }
+
+    function sendProgress() {
+      if (window.Strata) {
+        const step = parseInt(document.getElementById('progress-step').value) || 0;
+        const total = parseInt(document.getElementById('progress-total').value) || 100;
+        window.Strata.progress(step, total);
+        appendLog('out', 'Strata.progress', { step, total });
+      } else {
+        appendLog('system', 'Error', 'window.Strata is not available');
+      }
+    }
+
+    function sendError() {
+      if (window.Strata) {
+        const code = document.getElementById('err-code').value || 'ERROR';
+        const msg = document.getElementById('err-msg').value || 'Unknown error occurred.';
+        window.Strata.error(code, msg);
+        appendLog('out', 'Strata.error', { code, msg });
+      } else {
+        appendLog('system', 'Error', 'window.Strata is not available');
+      }
+    }
+
+    function sendLog() {
+      if (window.Strata) {
+        const level = document.getElementById('log-level').value;
+        const msg = document.getElementById('log-msg').value;
+        window.Strata.log(msg, level);
+        appendLog('out', 'Strata.log', { message: msg, type: level });
+      } else {
+        appendLog('system', 'Error', 'window.Strata is not available');
+      }
+    }
+
+    function sendTrack() {
+      if (window.Strata) {
+        const action = document.getElementById('track-action').value;
+        const target = document.getElementById('track-target').value;
+        window.Strata.track(action, target);
+        appendLog('out', 'Strata.track', { action, target });
+      } else {
+        appendLog('system', 'Error', 'window.Strata is not available');
+      }
+    }
+
+    function sendRequestHint() {
+      if (window.Strata) {
+        window.Strata.requestHint();
+        appendLog('out', 'Strata.requestHint', {});
+      } else {
+        appendLog('system', 'Error', 'window.Strata is not available');
+      }
+    }
+
+    function sendBookmark() {
+      if (window.Strata) {
+        const label = prompt("Enter bookmark label (optional):") || "Exercise Snapshot";
+        window.Strata.bookmark(label);
+        appendLog('out', 'Strata.bookmark', { label });
+      } else {
+        appendLog('system', 'Error', 'window.Strata is not available');
+      }
+    }
+
+    // Host Listener Configuration
+    window.addEventListener('load', function() {
+      // Check if running directly in the browser (standalone)
+      if (window.self === window.top) {
+        document.getElementById("alert-standalone").style.display = "block";
+        appendLog('system', 'Connection', 'Offline (Direct file launch)');
+      } else {
+        document.getElementById("alert-standalone").style.display = "none";
+        
+        if (window.Strata) {
+          const statusEl = document.getElementById('connection-status');
+          statusEl.innerText = "Connected";
+          statusEl.className = "status-badge connected";
+          
+          appendLog('system', 'Connection', 'Strata v2.0 bridge active & connected');
+
+          // Bind handler to receive messages from Strata
+          window.Strata.onMessage(function(type, payload) {
+            appendLog('in', type, payload);
+            showNotification(`Received: ${type}`);
+
+            // Handle Context Sync
+            if (type === 'init') {
+              document.getElementById('ctx-version').innerText = payload.strataVersion || '1.0';
+              document.getElementById('ctx-title').innerText = payload.chapterTitle || 'Untitled Chapter';
+              document.getElementById('ctx-maxxp').innerText = payload.maxXp !== undefined ? payload.maxXp : '100';
+              
+              const userObj = payload.user || {};
+              document.getElementById('ctx-user').innerText = userObj.name ? `${userObj.name} (${userObj.role})` : 'Guest Learner';
+              
+              if (payload.maxXp !== undefined) {
+                document.getElementById('xp-max-label').innerText = `max: ${payload.maxXp}`;
+                document.getElementById('xp-max').placeholder = `Override (${payload.maxXp})`;
+              }
+            } 
+            
+            // Handle specific inbound command display in UI
+            if (type === 'reveal') {
+              document.getElementById('cmd-reveal').innerText = payload.solution ? 'Solution Shown' : 'Revealed';
+            } 
+            else if (type === 'navigate') {
+              document.getElementById('cmd-navigate').innerText = `to: ${payload.chapterId || payload.url}`;
+            } 
+            else if (type === 'setTheme') {
+              const requestedTheme = payload.theme || 'dark';
+              document.getElementById('cmd-theme').innerText = requestedTheme;
+              if (requestedTheme === 'light') {
+                document.body.classList.add('light-theme');
+              } else {
+                document.body.classList.remove('light-theme');
+              }
+            } 
+            else if (type === 'focus') {
+              document.getElementById('cmd-focus').innerText = `element: ${payload.element || 'default'}`;
+            } 
+            else if (type === 'timeout') {
+              document.getElementById('cmd-timeout').innerText = `duration: ${payload.duration}ms`;
+            } 
+            else if (type === 'reset') {
+              document.getElementById('cmd-reset').innerText = 'Triggered';
+              // Reset diagnostics states
+              document.getElementById('cmd-reveal').innerText = '--';
+              document.getElementById('cmd-navigate').innerText = '--';
+              document.getElementById('cmd-focus').innerText = '--';
+              document.getElementById('cmd-timeout').innerText = '--';
+              document.getElementById('cmd-reset').innerText = '--';
+            }
+          });
+        } else {
+          appendLog('system', 'Connection', 'Warning: Strata bridge missing from window global.');
+        }
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Strata Interactive Module Template</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --card-bg: #FFFFFF;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --text-muted: #64748B;
+      --accent: #4F46E5;
+      --accent-hover: #4338CA;
+      --accent-light: #EEF2FF;
+      --success: #10B981;
+      --success-light: #ECFDF5;
+      --warning: #F59E0B;
+      --warning-light: #FEF3C7;
+      --error: #EF4444;
+      --error-light: #FEF2F2;
+      --font-display: 'Outfit', 'Inter', system-ui, sans-serif;
+      --font-sans: 'Inter', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 32px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .header h1 {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.5px;
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+    }
+
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 9999px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-accent {
+      background: var(--accent-light);
+      color: var(--accent);
+    }
+
+    .quiz-question {
+      font-weight: 500;
+      font-size: 15px;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px 16px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .option-btn:hover {
+      border-color: var(--accent);
+      background-color: var(--accent-light);
+    }
+
+    .option-btn.selected {
+      border-color: var(--accent);
+      background-color: var(--accent-light);
+      font-weight: 500;
+    }
+
+    .option-btn.correct {
+      border-color: var(--success);
+      background-color: var(--success-light);
+    }
+
+    .option-btn.wrong {
+      border-color: var(--error);
+      background-color: var(--error-light);
+    }
+
+    .option-indicator {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .option-btn:hover .option-indicator {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .option-btn.selected .option-indicator {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+
+    .option-btn.correct .option-indicator {
+      background: var(--success);
+      border-color: var(--success);
+      color: white;
+    }
+
+    .option-btn.wrong .option-indicator {
+      background: var(--error);
+      border-color: var(--error);
+      color: white;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 20px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .btn-outline:hover {
+      background: var(--bg);
+      color: var(--text);
+      border-color: var(--text-muted);
+    }
+
+    .flex-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
+
+    .console-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .console-box {
+      background: #0F172A;
+      color: #F8FAFC;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      padding: 16px;
+      border-radius: 8px;
+      height: 160px;
+      overflow-y: auto;
+      border: 1px solid #1E293B;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .console-line {
+      margin-bottom: 6px;
+      display: flex;
+      gap: 8px;
+      line-height: 1.5;
+    }
+
+    .console-time {
+      color: #64748B;
+      flex-shrink: 0;
+    }
+
+    .console-dir {
+      font-weight: 700;
+    }
+
+    .console-dir.in {
+      color: #38BDF8; /* blue */
+    }
+
+    .console-dir.out {
+      color: #A78BFA; /* purple */
+    }
+
+    .console-content {
+      word-break: break-all;
+    }
+
+    .course-info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 8px;
+      font-size: 13px;
+    }
+
+    .info-item {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .info-label {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .info-value {
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .hint-alert {
+      background: var(--warning-light);
+      border: 1px solid var(--warning);
+      color: #B45309;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      margin-top: 16px;
+      display: none;
+      align-items: flex-start;
+      gap: 10px;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <span class="badge badge-accent">Interactive Module</span>
+      <h1>Bi-directional API Sandbox</h1>
+      <p>Test real-time message exchange between this iframe module and the host website.</p>
+    </div>
+
+    <!-- Active Context Info (Hydrated from Host INIT) -->
+    <div class="card">
+      <div class="card-title">
+        <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24" style="color: var(--accent);">
+          <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 14h.01M12 8v4"></path>
+        </svg>
+        <span>Environment Context</span>
+      </div>
+      <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 12px;">
+        Once the host receives the <code>Strata.ready</code> trigger, it syncs current context data back to the module.
+      </p>
+      <div class="course-info-grid">
+        <div class="info-item">
+          <span class="info-label">Active Student</span>
+          <span class="info-value" id="user-info">Awaiting connection...</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Course ID</span>
+          <span class="info-value" id="course-info" style="font-family: var(--font-mono); font-size: 11px;">Awaiting connection...</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Exercise Card -->
+    <div class="card" id="quiz-card">
+      <div class="card-title">
+        <span class="option-indicator" style="background: var(--accent); border-color: var(--accent); color: white; font-size: 10px;">Q</span>
+        <span>Interactive Quiz Demo</span>
+      </div>
+      <p class="quiz-question">What is the primary function of <code>window.parent.postMessage</code> in iframe integration?</p>
+      
+      <div class="options-grid">
+        <button class="option-btn" onclick="selectOption(this, false, 'A')">
+          <span class="option-indicator">A</span>
+          <span>Allowing direct modification of parent page's DOM</span>
+        </button>
+        <button class="option-btn" onclick="selectOption(this, true, 'B')">
+          <span class="option-indicator">B</span>
+          <span>Secure cross-origin communication between the iframe and the host window</span>
+        </button>
+        <button class="option-btn" onclick="selectOption(this, false, 'C')">
+          <span class="option-indicator">C</span>
+          <span>Loading external CSS styles into the sandboxed iframe context</span>
+        </button>
+        <button class="option-btn" onclick="selectOption(this, false, 'D')">
+          <span class="option-indicator">D</span>
+          <span>Bypassing iframe sandboxing restrictions for network requests</span>
+        </button>
+      </div>
+
+      <div class="flex-row">
+        <button class="btn btn-primary" id="submit-quiz-btn" onclick="submitQuiz()" disabled>Submit Answer</button>
+        <button class="btn btn-outline" onclick="resetQuiz()">Reset Option</button>
+      </div>
+
+      <!-- Hint box (revealed via command from parent) -->
+      <div class="hint-alert" id="hint-box">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink: 0; margin-top: 1px;">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2z"></path>
+        </svg>
+        <div>
+          <strong>Hint received from Host:</strong> Security sandbox guidelines block direct window access, making event-driven messages the only safe route! Select Option B.
+        </div>
+      </div>
+    </div>
+
+    <!-- Communication logs & Custom triggers -->
+    <div class="card">
+      <div class="console-header">
+        <div class="card-title" style="margin-bottom: 0;">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color: var(--success)">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+          </svg>
+          <span>Bi-directional Event Log</span>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="clearConsole()">Clear Log</button>
+      </div>
+
+      <div class="console-box" id="console">
+        <!-- Lines populated by script -->
+      </div>
+
+      <div class="btn-grid">
+        <button class="btn btn-outline btn-sm" onclick="triggerInfoLog()">Send Info Log</button>
+        <button class="btn btn-outline btn-sm" onclick="triggerSuccessLog()">Send Success Log</button>
+        <button class="btn btn-outline btn-sm" onclick="triggerWarningLog()">Send Warning Log</button>
+        <button class="btn btn-outline btn-sm" onclick="triggerErrorLog()">Send Error Log</button>
+        <button class="btn btn-outline btn-sm" onclick="triggerManualComplete()">Trigger Complete</button>
+        <button class="btn btn-outline btn-sm" onclick="triggerScore()">Report 80% Score</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var selectedBtn = null;
+    var selectedIsCorrect = false;
+    var selectedLetter = '';
+
+    function selectOption(btn, isCorrect, letter) {
+      if (document.getElementById('submit-quiz-btn').disabled && selectedBtn !== null && (selectedBtn.classList.contains('correct') || selectedBtn.classList.contains('wrong'))) {
+        return; // Quiz already submitted
+      }
+      
+      const allButtons = document.querySelectorAll('.option-btn');
+      allButtons.forEach(b => b.classList.remove('selected'));
+      
+      btn.classList.add('selected');
+      selectedBtn = btn;
+      selectedIsCorrect = isCorrect;
+      selectedLetter = letter;
+      
+      document.getElementById('submit-quiz-btn').disabled = false;
+      addLog('selectOption', 'User selected option ' + letter, 'out');
+    }
+
+    function submitQuiz() {
+      if (!selectedBtn) return;
+      
+      const allButtons = document.querySelectorAll('.option-btn');
+      allButtons.forEach(b => {
+        b.classList.remove('selected');
+      });
+
+      if (selectedIsCorrect) {
+        selectedBtn.classList.add('correct');
+        addLog('quiz_result', 'Quiz completed successfully (100%)', 'out');
+        if (window.Strata) {
+          Strata.log('User solved quiz correctly on option ' + selectedLetter, 'success');
+          Strata.score(100, 100);
+          // Wait briefly, then auto-complete the chapter
+          setTimeout(function() {
+            Strata.complete({ score: 100 });
+          }, 1000);
+        }
+      } else {
+        selectedBtn.classList.add('wrong');
+        addLog('quiz_result', 'Quiz failed (0%)', 'out');
+        if (window.Strata) {
+          Strata.log('User selected incorrect option ' + selectedLetter, 'error');
+          Strata.score(0, 100);
+        }
+      }
+      
+      document.getElementById('submit-quiz-btn').disabled = true;
+    }
+
+    function resetQuiz() {
+      const allButtons = document.querySelectorAll('.option-btn');
+      allButtons.forEach(b => {
+        b.classList.remove('selected');
+        b.classList.remove('correct');
+        b.classList.remove('wrong');
+      });
+      selectedBtn = null;
+      selectedIsCorrect = false;
+      selectedLetter = '';
+      document.getElementById('submit-quiz-btn').disabled = true;
+      document.getElementById('hint-box').style.display = 'none';
+      addLog('reset', 'Quiz reset', 'out');
+      if (window.Strata) {
+        Strata.log('Quiz state reset by user', 'info');
+      }
+    }
+
+    // Console Logging Helper
+    function addLog(type, details, direction) {
+      const con = document.getElementById('console');
+      const line = document.createElement('div');
+      line.className = 'console-line';
+      
+      const now = new Date();
+      const timeStr = [
+        String(now.getHours()).padStart(2, '0'),
+        String(now.getMinutes()).padStart(2, '0'),
+        String(now.getSeconds()).padStart(2, '0')
+      ].join(':');
+
+      const isDirectionIn = direction === 'in';
+      const dirSymbol = isDirectionIn ? '◀' : '▶';
+      const dirClass = isDirectionIn ? 'in' : 'out';
+
+      line.innerHTML = `
+        <span class="console-time">[${timeStr}]</span>
+        <span class="console-dir ${dirClass}">${dirSymbol} ${isDirectionIn ? 'IN' : 'OUT'}</span>
+        <span class="console-content"><strong>${type}</strong>: ${typeof details === 'object' ? JSON.stringify(details) : details}</span>
+      `;
+      con.appendChild(line);
+      con.scrollTop = con.scrollHeight;
+    }
+
+    function clearConsole() {
+      document.getElementById('console').innerHTML = '';
+    }
+
+    // Manual triggers using window.Strata API
+    function triggerInfoLog() {
+      if (window.Strata) {
+        Strata.log('This is a manual info log event.', 'info');
+        addLog('Strata.log', { message: 'This is a manual info log event.', type: 'info' }, 'out');
+      } else {
+        addLog('Strata.log', 'API Error: Strata is not loaded.', 'out');
+      }
+    }
+
+    function triggerSuccessLog() {
+      if (window.Strata) {
+        Strata.log('This is a manual success log event!', 'success');
+        addLog('Strata.log', { message: 'This is a manual success log event!', type: 'success' }, 'out');
+      }
+    }
+
+    function triggerWarningLog() {
+      if (window.Strata) {
+        Strata.log('This is a manual warning log event.', 'warning');
+        addLog('Strata.log', { message: 'This is a manual warning log event.', type: 'warning' }, 'out');
+      }
+    }
+
+    function triggerErrorLog() {
+      if (window.Strata) {
+        Strata.log('This is a manual error log event.', 'error');
+        addLog('Strata.log', { message: 'This is a manual error log event.', type: 'error' }, 'out');
+      }
+    }
+
+    function triggerManualComplete() {
+      if (window.Strata) {
+        Strata.complete();
+        addLog('Strata.complete', 'Triggered chapter completion', 'out');
+      }
+    }
+
+    function triggerScore() {
+      if (window.Strata) {
+        Strata.score(80, 100);
+        addLog('Strata.score', { score: 80, maxScore: 100 }, 'out');
+      }
+    }
+
+    // Host Listener Configuration
+    window.addEventListener('load', function() {
+      addLog('loaded', 'Interactive template loaded inside iframe.', 'in');
+      
+      // Initialize listener for messages sent from Host
+      if (window.Strata) {
+        addLog('Strata API', 'Detected Strata global object! Binding listeners.', 'in');
+        
+        Strata.onMessage(function(type, payload) {
+          addLog(type, payload, 'in');
+          
+          if (type === 'init') {
+            // Hydrate UI with context details
+            const user = payload.user || {};
+            document.getElementById('user-info').innerText = user.name + ' (' + (user.role || 'learner') + ')';
+            document.getElementById('course-info').innerText = payload.courseId || 'unknown-course';
+          } 
+          else if (type === 'hint') {
+            document.getElementById('hint-box').style.display = 'flex';
+          } 
+          else if (type === 'reset') {
+            resetQuiz();
+          }
+        });
+      } else {
+        addLog('Strata API', 'Warning: Strata is not detected. Make sure to view this inside the learning screen.', 'in');
+      }
+    });
+  </script>
+</body>
+</html>

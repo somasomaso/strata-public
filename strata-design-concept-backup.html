@@ -1,0 +1,2546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Strata — Learning Platform · Design Concept</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600;9..144,700&family=Mulish:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; border-radius: 0; }
+    button, input, select, textarea { border-radius: 0; font-family: inherit; }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+    button:focus:not(:focus-visible), input:focus:not(:focus-visible), select:focus:not(:focus-visible) { outline: none; }
+
+    :root {
+      --bg:            #F1EFE9;
+      --surface:       #FAFAF7;
+      --white:         #FFFFFF;
+      --border:        #D9D5CE;
+      --border-strong: #B5B0A7;
+      --text:          #141210;
+      --text-muted:    #7A766E;
+      --text-light:    #ABA79F;
+      --accent:        #1D4ED8;
+      --accent-light:  #EEF2FF;
+      --accent-text:   #1E40AF;
+      --success:       #059669;
+      --warning:       #D97706;
+      --error:         #DC2626;
+
+      --font-display: 'Fraunces', Georgia, serif;
+      --font-ui:      'Mulish', system-ui, sans-serif;
+
+      --nav-h: 56px;
+      --tab-h: 44px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-ui);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── GLOBAL NAV ── */
+    .g-nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--nav-h);
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 28px;
+      gap: 20px;
+      z-index: 1000;
+    }
+    .g-nav__logo {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.3px;
+      flex-shrink: 0;
+    }
+    .g-nav__logo em { color: var(--accent); font-style: normal; }
+
+    .g-nav__search {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      background: var(--bg);
+      width: 320px;
+      transition: all 0.2s ease;
+    }
+    .g-nav__search:focus-within {
+      border-color: var(--accent);
+      background: var(--white);
+      box-shadow: 0 0 0 3px var(--accent-light);
+    }
+    .g-nav__search input {
+      border: none;
+      background: transparent;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      color: var(--text);
+      width: 100%;
+      outline: none;
+    }
+    .g-nav__search input::placeholder { color: var(--text-light); }
+    .g-nav__search svg { color: var(--text-light); flex-shrink: 0; }
+
+    .g-nav__spacer { flex: 1; }
+
+    .g-nav__links {
+      display: flex;
+      list-style: none;
+      gap: 2px;
+      align-items: center;
+    }
+    .g-nav__links a {
+      text-decoration: none;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: color 0.15s;
+    }
+    .g-nav__links a:hover { color: var(--text); }
+
+    .g-nav__avatar {
+      width: 32px; height: 32px;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: white;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .g-nav__avatar:hover {
+      background: var(--accent-text);
+      transform: scale(1.05);
+    }
+
+    /* ── SCREEN TABS ── */
+    .screen-nav {
+      position: fixed;
+      top: var(--nav-h);
+      left: 0; right: 0;
+      height: var(--tab-h);
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: stretch;
+      padding: 0 12px;
+      gap: 0;
+      z-index: 999;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .screen-nav::-webkit-scrollbar { display: none; }
+
+    .screen-nav__label {
+      padding: 0 16px 0 8px;
+      display: flex;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--text-light);
+      border-right: 1px solid var(--border);
+      margin-right: 8px;
+      flex-shrink: 0;
+    }
+
+    .s-tab {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 16px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+      white-space: nowrap;
+      font-family: var(--font-ui);
+      letter-spacing: 0.2px;
+    }
+    .s-tab .dot {
+      width: 5px; height: 5px;
+      background: var(--border);
+      display: inline-block;
+      flex-shrink: 0;
+      transition: background 0.15s;
+    }
+    .s-tab:hover { color: var(--text); }
+    .s-tab:hover .dot { background: var(--text-muted); }
+    .s-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .s-tab.active .dot { background: var(--accent); }
+
+    /* ── ANIMATIONS & HOVER EFFECTS ── */
+    .btn:active {
+      transform: scale(0.97);
+    }
+    .cat-chip:active {
+      transform: scale(0.95);
+    }
+
+    /* ── SCREENS ── */
+    .screen {
+      display: none;
+      margin-top: calc(var(--nav-h) + var(--tab-h));
+      min-height: calc(100vh - var(--nav-h) - var(--tab-h));
+    }
+    .screen.active { 
+      display: block; 
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+
+    /* ── SHARED UTILITIES ── */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+    }
+    .badge-blue   { background: var(--accent-light); color: var(--accent); }
+    .badge-green  { background: #ECFDF5; color: var(--success); }
+    .badge-orange { background: #FEF3C7; color: var(--warning); }
+    .badge-red    { background: #FEF2F2; color: var(--error); }
+    .badge-default { background: var(--bg); color: var(--text-muted); border: 1px solid var(--border); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 18px;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s;
+      text-decoration: none;
+      line-height: 1;
+    }
+    .btn-primary  { background: var(--accent); color: white; border-color: var(--accent); }
+    .btn-primary:hover { background: #1E40AF; border-color: #1E40AF; }
+    .btn-outline  { background: transparent; color: var(--text); border-color: var(--border-strong); }
+    .btn-outline:hover { border-color: var(--text); }
+    .btn-ghost    { background: transparent; color: var(--text-muted); border-color: transparent; }
+    .btn-ghost:hover { color: var(--text); background: var(--bg); }
+    .btn-sm  { padding: 5px 12px; font-size: 12px; }
+    .btn-lg  { padding: 13px 28px; font-size: 14px; }
+    .btn-full { width: 100%; }
+
+    .divider { height: 1px; background: var(--border); }
+
+    .section-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--text-light);
+    }
+
+    .progress-track { height: 3px; background: var(--border); width: 100%; }
+    .progress-fill  { height: 100%; background: var(--accent); }
+
+    /* ════════════════════════════════════════
+       SCREEN 1 — HOME
+    ════════════════════════════════════════ */
+
+    .home-hero {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 60px 52px 52px;
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 56px;
+      align-items: start;
+    }
+
+    .home-hero__eyebrow {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+
+    .home-hero__title {
+      font-family: var(--font-display);
+      font-size: 48px;
+      font-weight: 600;
+      line-height: 1.08;
+      letter-spacing: -1.5px;
+      color: var(--text);
+      margin-bottom: 18px;
+    }
+
+    .home-hero__sub {
+      font-size: 16px;
+      color: var(--text-muted);
+      font-weight: 300;
+      line-height: 1.65;
+      max-width: 480px;
+      margin-bottom: 32px;
+    }
+
+    .hero-search {
+      display: flex;
+      border: 1px solid var(--border-strong);
+      max-width: 500px;
+      transition: all 0.2s ease;
+    }
+    .hero-search:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-light);
+    }
+    .hero-search input {
+      flex: 1;
+      border: none;
+      background: var(--bg);
+      padding: 13px 16px;
+      font-family: var(--font-ui);
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+    }
+    .hero-search input::placeholder { color: var(--text-light); }
+    .hero-search button {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 0 24px;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      letter-spacing: 0.3px;
+      transition: background 0.15s;
+    }
+    .hero-search button:hover { background: #1E40AF; }
+
+    .hero-stats {
+      display: flex;
+      gap: 36px;
+      margin-top: 32px;
+      padding-top: 28px;
+      border-top: 1px solid var(--border);
+    }
+    .hero-stat__num {
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: -0.5px;
+      line-height: 1;
+    }
+    .hero-stat__label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .featured-mini-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .featured-mini-card:hover {
+      background: var(--white);
+    }
+    .fmc-img {
+      height: 140px;
+      background: var(--accent);
+      display: flex;
+      align-items: flex-end;
+      padding: 14px;
+    }
+    .fmc-img-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.65);
+    }
+    .fmc-body { padding: 16px; }
+    .fmc-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; line-height: 1.3; }
+    .fmc-creator { font-size: 12px; color: var(--text-muted); margin-bottom: 14px; }
+    .fmc-footer { display: flex; align-items: center; justify-content: space-between; }
+
+    /* Categories bar */
+    .categories-bar {
+      padding: 14px 52px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .categories-bar::-webkit-scrollbar { display: none; }
+    .cat-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--text-light);
+      white-space: nowrap;
+      margin-right: 8px;
+    }
+    .cat-chip {
+      padding: 5px 14px;
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: var(--white);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .cat-chip:hover { color: var(--text); border-color: var(--border-strong); }
+    .cat-chip.active { background: var(--text); color: white; border-color: var(--text); }
+
+    /* Home main area */
+    .home-content {
+      padding: 40px 52px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.5px;
+    }
+    .section-link {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .section-link:hover { text-decoration: underline; }
+
+    /* Course grid */
+    .course-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      margin-bottom: 48px;
+    }
+
+    .course-card {
+      background: var(--white);
+      padding: 20px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .course-card:hover { background: var(--surface); }
+    .cc-tag {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .cc-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.4;
+      margin-bottom: 5px;
+    }
+    .cc-creator { font-size: 12px; color: var(--text-muted); margin-bottom: 16px; }
+    .cc-footer { display: flex; align-items: center; justify-content: space-between; }
+    .cc-meta { display: flex; gap: 10px; font-size: 11px; color: var(--text-light); }
+    .cc-level {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--text-light);
+    }
+
+    /* Creators grid */
+    .creators-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      margin-bottom: 48px;
+    }
+    .creator-card {
+      background: var(--white);
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .creator-card:hover { background: var(--surface); }
+    .creator-avatar {
+      width: 42px; height: 42px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .creator-name { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+    .creator-sub  { font-size: 11px; color: var(--text-muted); }
+
+    /* ════════════════════════════════════════
+       SCREEN 2 — EXPLORE
+    ════════════════════════════════════════ */
+
+    .explore-layout {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      height: calc(100vh - var(--nav-h) - var(--tab-h));
+    }
+
+    .explore-sidebar {
+      background: var(--white);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 24px 0;
+      scrollbar-width: thin;
+    }
+
+    .filter-group {
+      padding: 0 20px 20px;
+    }
+    .filter-group + .filter-group {
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+    }
+    .filter-group__title {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--text-light);
+      margin-bottom: 12px;
+    }
+    .filter-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 0;
+      cursor: pointer;
+    }
+    .fo-left { display: flex; align-items: center; gap: 8px; }
+    .fo-box {
+      width: 14px; height: 14px;
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.1s;
+    }
+    .fo-box.checked {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .fo-box.checked::after {
+      content: '';
+      width: 8px; height: 4px;
+      border-left: 1.5px solid white;
+      border-bottom: 1.5px solid white;
+      transform: rotate(-45deg) translateY(-1px);
+      display: block;
+    }
+    .fo-label { font-size: 13px; color: var(--text); }
+    .fo-count { font-size: 11px; color: var(--text-light); }
+
+    .explore-main { overflow-y: auto; background: var(--bg); }
+
+    .explore-toolbar {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .et-count { font-size: 13px; color: var(--text-muted); }
+    .et-count strong { color: var(--text); }
+    .et-right { display: flex; align-items: center; gap: 10px; }
+
+    .sort-select {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      padding: 6px 10px;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      color: var(--text);
+      cursor: pointer;
+      outline: none;
+    }
+    .view-toggle { display: flex; border: 1px solid var(--border); }
+    .view-btn {
+      padding: 5px 10px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 13px;
+      transition: all 0.15s;
+    }
+    .view-btn.active { background: var(--text); color: white; }
+
+    .explore-list {
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .explore-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 20px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .explore-card:hover { background: var(--surface); }
+
+    .ec-tag  { font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+    .ec-title { font-size: 16px; font-weight: 600; margin-bottom: 5px; line-height: 1.35; }
+    .ec-desc  { font-size: 13px; color: var(--text-muted); max-width: 580px; line-height: 1.55; margin-bottom: 12px; }
+    .ec-footer { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--text-muted); }
+
+    .ec-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+    .ec-count { font-size: 11px; color: var(--text-muted); text-align: right; margin-bottom: 6px; }
+
+    /* ════════════════════════════════════════
+       SCREEN 3 — COURSE DETAIL
+    ════════════════════════════════════════ */
+
+    .course-header {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 32px 52px;
+    }
+
+    .breadcrumb {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+    .breadcrumb a { color: var(--accent); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .breadcrumb span { margin: 0 6px; color: var(--border-strong); }
+
+    .course-header-grid {
+      display: grid;
+      grid-template-columns: 1fr 296px;
+      gap: 52px;
+      align-items: start;
+    }
+
+    .ch-tag { font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+    .ch-title {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 600;
+      letter-spacing: -0.8px;
+      line-height: 1.12;
+      margin-bottom: 14px;
+    }
+    .ch-desc {
+      font-size: 15px;
+      color: var(--text-muted);
+      font-weight: 300;
+      line-height: 1.65;
+      max-width: 560px;
+      margin-bottom: 22px;
+    }
+    .course-meta-row { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .cmi { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-muted); }
+    .cmi strong { color: var(--text); font-weight: 600; }
+
+    /* CTA card */
+    .cta-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 22px;
+    }
+    .cta-price {
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .cta-price sub { font-family: var(--font-ui); font-size: 13px; font-weight: 400; color: var(--text-muted); vertical-align: middle; }
+    .cta-guarantee { font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 10px; line-height: 1.5; }
+
+    /* Status dot alignment fix */
+    .status::before { vertical-align: middle; }
+
+    /* Tab content panels */
+    .tab-panel { display: none; }
+    .tab-panel.active { 
+      display: block;
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    .cta-divider { height: 1px; background: var(--border); margin: 16px 0; }
+    .cta-module-list { display: flex; flex-direction: column; gap: 0; }
+    .cta-mod {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .cta-mod:last-child { border-bottom: none; }
+    .cta-mod-num {
+      width: 20px; height: 20px;
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    /* Course body */
+    .course-body {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 52px;
+    }
+
+    .tab-bar {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+    .tab-item {
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      transition: all 0.15s;
+    }
+    .tab-item:hover { color: var(--text); }
+    .tab-item.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    .learn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      margin-bottom: 32px;
+    }
+    .learn-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .learn-item::before { content: '→'; color: var(--accent); flex-shrink: 0; }
+
+    .curriculum-module { border: 1px solid var(--border); margin-bottom: -1px; }
+    .cm-header {
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+    }
+    .cm-header-left { display: flex; align-items: center; gap: 10px; }
+    .cm-num { font-size: 10px; font-weight: 700; letter-spacing: 1.2px; color: var(--text-light); }
+    .cm-title { font-size: 13px; font-weight: 600; }
+    .cm-meta { font-size: 11px; color: var(--text-muted); display: flex; gap: 12px; }
+
+    .chapter-row {
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .chapter-row:last-child { border-bottom: none; }
+    .chapter-row:hover { background: var(--bg); }
+    .chapter-row.locked { color: var(--text-light); }
+    .ch-icon { width: 18px; font-size: 12px; color: var(--text-muted); flex-shrink: 0; }
+    .chapter-row.locked .ch-icon { color: var(--text-light); }
+    .ch-dur { margin-left: auto; font-size: 11px; color: var(--text-light); }
+
+    .sub-chapter-row {
+      padding: 8px 16px 8px 44px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .sub-chapter-row:last-child { border-bottom: none; }
+    .sub-chapter-row:hover { background: var(--bg); color: var(--text); }
+    .sub-chapter-row.locked { color: var(--text-light); }
+    .sub-chapter-row .ch-icon { font-size: 10px; width: 14px; }
+    .sub-chapter-row.locked .ch-icon { color: var(--text-light); }
+
+    /* ════════════════════════════════════════
+       SCREEN 4 — LEARNING VIEW
+    ════════════════════════════════════════ */
+
+    .learn-layout {
+      display: grid;
+      grid-template-columns: 272px 1fr;
+      height: calc(100vh - var(--nav-h) - var(--tab-h));
+    }
+
+    .learn-sidebar {
+      background: var(--white);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .ls-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .ls-course-name { font-size: 12px; font-weight: 700; margin-bottom: 10px; line-height: 1.3; }
+    .ls-progress-row { display: flex; align-items: center; gap: 8px; }
+    .ls-pct { font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+
+    .ls-list { overflow-y: auto; flex: 1; scrollbar-width: thin; }
+
+    .ls-module { border-bottom: 1px solid var(--border); }
+    .ls-module-header {
+      padding: 9px 14px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--text-muted);
+      background: var(--bg);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .ls-chapter {
+      padding: 8px 14px 8px 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.1s;
+    }
+    .ls-chapter:last-child { border-bottom: none; }
+    .ls-chapter:hover { background: var(--bg); color: var(--text); }
+    .ls-chapter.done  { color: var(--text-light); }
+    .ls-chapter.active { background: var(--accent-light); color: var(--accent); font-weight: 600; }
+
+    .ls-check {
+      width: 14px; height: 14px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      flex-shrink: 0;
+    }
+    .ls-chapter.done   .ls-check { background: var(--success);  border-color: var(--success);  color: white; }
+    .ls-chapter.active .ls-check { background: var(--accent); border-color: var(--accent); color: white; }
+
+    .ls-sub-chapter {
+      padding: 8px 14px 8px 40px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.1s;
+    }
+    .ls-sub-chapter:last-child { border-bottom: none; }
+    .ls-sub-chapter:hover { background: var(--bg); color: var(--text); }
+    .ls-sub-chapter.done { color: var(--text-light); }
+    .ls-sub-chapter.active { background: var(--accent-light); color: var(--accent); font-weight: 600; }
+    .ls-sub-chapter.done   .ls-check { background: var(--success);  border-color: var(--success);  color: white; }
+    .ls-sub-chapter.active .ls-check { background: var(--accent); border-color: var(--accent); color: white; }
+
+    .learn-main {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .learn-topbar {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+    .lt-nav { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted); }
+    .lt-current { font-weight: 600; color: var(--text); }
+    .lt-actions { display: flex; align-items: center; gap: 8px; }
+
+    .learn-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 40px 52px;
+      scrollbar-width: thin;
+    }
+
+    .lc-label { font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-light); margin-bottom: 8px; }
+    .lc-title {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 600;
+      letter-spacing: -0.8px;
+      margin-bottom: 28px;
+      line-height: 1.2;
+    }
+    .lc-body { font-size: 15px; line-height: 1.8; color: var(--text); max-width: 660px; }
+    .lc-body p { margin-bottom: 18px; }
+    .lc-body h3 {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 600;
+      margin: 32px 0 12px;
+      letter-spacing: -0.3px;
+    }
+
+    .code-block {
+      background: #1C1917;
+      color: #E7E3DB;
+      padding: 20px 22px;
+      font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+      font-size: 13px;
+      line-height: 1.7;
+      margin: 20px 0;
+      border-left: 3px solid var(--accent);
+      overflow-x: auto;
+    }
+    .kw  { color: #93C5FD; }
+    .str { color: #86EFAC; }
+    .cm  { color: #6B7280; font-style: italic; }
+    .num { color: #FCA5A5; }
+
+    .callout {
+      border-left: 3px solid var(--accent);
+      background: var(--accent-light);
+      padding: 14px 18px;
+      margin: 20px 0;
+      font-size: 13px;
+      color: var(--accent-text);
+      line-height: 1.6;
+    }
+    .callout strong { font-weight: 700; }
+
+    .lc-footer {
+      margin-top: 44px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* ════════════════════════════════════════
+       SCREEN 5 — CREATOR STUDIO
+    ════════════════════════════════════════ */
+
+    .creator-layout {
+      display: grid;
+      grid-template-columns: 196px 1fr;
+      height: calc(100vh - var(--nav-h) - var(--tab-h));
+    }
+
+    .creator-sidebar {
+      background: var(--white);
+      border-right: 1px solid var(--border);
+      padding: 20px 0;
+      overflow-y: auto;
+    }
+
+    .cs-group { margin-bottom: 20px; }
+    .cs-group-label {
+      padding: 0 16px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--text-light);
+      margin-bottom: 4px;
+    }
+    .cs-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      font-size: 13px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.12s;
+      border-left: 2px solid transparent;
+    }
+    .cs-item:hover { color: var(--text); background: var(--bg); }
+    .cs-item.active { color: var(--accent); background: var(--accent-light); border-left-color: var(--accent); font-weight: 600; }
+    .cs-dot { width: 5px; height: 5px; background: currentColor; opacity: 0.4; flex-shrink: 0; }
+    .cs-item.active .cs-dot { opacity: 1; }
+
+    .creator-main { overflow-y: auto; background: var(--bg); }
+
+    .creator-topbar {
+      padding: 24px 24px 0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+    .creator-greeting {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.5px;
+      margin-top: 4px;
+    }
+
+    /* Stats */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      margin: 20px 24px 0;
+    }
+    .stat-card { background: var(--white); padding: 20px; }
+    .sc-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; color: var(--text-light); margin-bottom: 8px; }
+    .sc-value {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 600;
+      letter-spacing: -0.8px;
+      line-height: 1;
+      margin-bottom: 5px;
+    }
+    .sc-delta { font-size: 11px; font-weight: 600; }
+    .sc-delta.up { color: var(--success); }
+    .sc-delta.neutral { color: var(--text-muted); }
+
+    /* Table */
+    .table-wrap {
+      margin: 0 24px 24px;
+      border: 1px solid var(--border);
+      background: var(--white);
+    }
+    .table-topbar {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .table-topbar-title { font-size: 14px; font-weight: 600; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left;
+      padding: 9px 20px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--text-light);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    td { padding: 14px 20px; border-bottom: 1px solid var(--border); color: var(--text); }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: var(--bg); }
+
+    .t-course-name { font-weight: 600; font-size: 13px; }
+    .t-course-meta { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .status::before { content: ''; width: 6px; height: 6px; display: inline-block; }
+    .status.published::before { background: var(--success); }
+    .status.draft::before    { background: var(--warning); }
+    .status.review::before   { background: var(--accent); }
+    .status.published { color: var(--success); }
+    .status.draft     { color: var(--warning); }
+    .status.review    { color: var(--accent); }
+
+    .row-actions { display: flex; gap: 6px; }
+
+    /* ════════════════════════════════════════
+       SCREEN 5B — COURSE EDITOR
+    ════════════════════════════════════════ */
+    .editor-header {
+      margin-bottom: 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .editor-title {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 600;
+      letter-spacing: -0.8px;
+    }
+    .module-edit-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .mec-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .mec-title { font-size: 14px; font-weight: 600; }
+    .mec-body { padding: 20px; }
+    
+    /* ── COURSE EDITOR ROWS ── */
+
+    /* Parent chapter row — no upload zone, full-width info */
+    .chapter-upload-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--border-strong);
+      margin-bottom: 0;
+      background: var(--surface);
+      transition: background 0.12s;
+    }
+    .chapter-upload-row:hover { background: var(--white); }
+
+    /* Chapter row when it has a file upload zone — two-column layout */
+    .chapter-upload-row.has-upload {
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      gap: 16px;
+      align-items: stretch;
+      background: var(--white);
+      border-left: 3px solid var(--border-strong);
+    }
+    .chapter-upload-row.has-upload:hover { background: var(--surface); }
+
+    .chapter-upload-row + .chapter-upload-row,
+    .chapter-upload-row + .sub-chapter-upload-row,
+    .sub-chapter-upload-row + .chapter-upload-row,
+    .sub-chapter-upload-row + .sub-chapter-upload-row { margin-top: -1px; }
+
+    /* Sub-chapter row — indented, two-column layout */
+    .sub-chapter-upload-row {
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      gap: 16px;
+      padding: 12px 16px 12px 44px;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--border);
+      background: var(--bg);
+      align-items: stretch;
+      position: relative;
+      transition: background 0.12s;
+    }
+    .sub-chapter-upload-row:hover { background: var(--surface); }
+
+    /* Connector line: runs from mec-body left-pad down to the row midpoint */
+    .sub-chapter-upload-row::before {
+      content: '';
+      position: absolute;
+      left: 16px;
+      top: -1px;
+      height: calc(50% + 1px);
+      width: 16px;
+      border-left: 1px solid var(--border-strong);
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    .cur-info { display: flex; flex-direction: column; gap: 6px; justify-content: center; }
+    .cur-info-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .cur-title { font-size: 13px; font-weight: 600; line-height: 1.3; }
+    .cur-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .upload-zone {
+      border: 1px dashed var(--border-strong);
+      background: var(--bg);
+      padding: 20px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .upload-zone:hover {
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+    .upload-zone.has-file {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: default;
+    }
+    .upload-zone.has-file:hover { background: var(--surface); border-color: var(--border); }
+
+    .upload-text { font-size: 11px; color: var(--text-muted); line-height: 1.4; }
+    .upload-text strong { color: var(--accent); font-weight: 600; }
+    .file-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-family: monospace;
+      color: var(--text);
+    }
+    .file-chip-remove { cursor: pointer; color: var(--error); font-weight: bold; }
+
+    /* ════════════════════════════════════════
+       SCREEN 6 — DESIGN SYSTEM
+    ════════════════════════════════════════ */
+
+    .ds-content {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 52px;
+    }
+    .ds-title { font-family: var(--font-display); font-size: 32px; font-weight: 600; letter-spacing: -0.8px; margin-bottom: 8px; }
+    .ds-sub   { font-size: 15px; color: var(--text-muted); font-weight: 300; margin-bottom: 52px; }
+
+    .ds-section { margin-bottom: 52px; }
+    .ds-section-title {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--text-light);
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      margin-bottom: 1px;
+    }
+    .swatch {
+      background: var(--white);
+      padding: 14px;
+    }
+    .swatch-block { height: 44px; margin-bottom: 10px; }
+    .swatch-name  { font-size: 11px; font-weight: 700; margin-bottom: 2px; }
+    .swatch-value { font-size: 10px; color: var(--text-muted); font-family: monospace; }
+
+    .type-row {
+      display: flex;
+      align-items: baseline;
+      gap: 24px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .tr-label { width: 100px; font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-light); flex-shrink: 0; }
+    .tr-sample { flex: 1; }
+    .tr-spec { font-size: 10px; color: var(--text-light); font-family: monospace; white-space: nowrap; }
+
+    .principle-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+    }
+    .principle {
+      background: var(--white);
+      padding: 20px;
+    }
+    .principle-title { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+    .principle-desc  { font-size: 12px; color: var(--text-muted); line-height: 1.55; }
+
+    .comp-section { margin-bottom: 24px; }
+    .comp-label { font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-light); margin-bottom: 14px; }
+    .comp-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  </style>
+</head>
+<body>
+
+  <!-- ── GLOBAL NAV ── -->
+  <nav class="g-nav">
+    <div class="g-nav__logo">Str<em>a</em>ta</div>
+    <div class="g-nav__search">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input type="text" placeholder="Search courses, creators, topics…">
+    </div>
+    <div class="g-nav__spacer"></div>
+    <ul class="g-nav__links">
+      <li><a href="#">Explore</a></li>
+      <li><a href="#">Creators</a></li>
+      <li><a href="#">Pricing</a></li>
+    </ul>
+    <div class="g-nav__avatar" title="Amir K.">AK</div>
+  </nav>
+
+  <!-- ── SCREEN TABS ── -->
+  <div class="screen-nav">
+    <div class="screen-nav__label">Design Concept</div>
+    <button class="s-tab active"  onclick="show('home',    this)"><span class="dot"></span>Home</button>
+    <button class="s-tab"         onclick="show('explore', this)"><span class="dot"></span>Explore</button>
+    <button class="s-tab"         onclick="show('course',  this)"><span class="dot"></span>Course Detail</button>
+    <button class="s-tab"         onclick="show('learn',   this)"><span class="dot"></span>Learning View</button>
+    <button class="s-tab"         onclick="show('creator', this)"><span class="dot"></span>Creator Studio</button>
+    <button class="s-tab"         onclick="show('creator-editor', this)"><span class="dot"></span>Course Editor</button>
+    <button class="s-tab"         onclick="show('design',  this)"><span class="dot"></span>Design System</button>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════════════
+       SCREEN 1 · HOME
+  ══════════════════════════════════════════════════════ -->
+  <div class="screen active" id="screen-home">
+
+    <div class="home-hero">
+      <div>
+        <div class="home-hero__eyebrow">The Open Learning Platform</div>
+        <h1 class="home-hero__title">Learn anything.<br>Teach anything.</h1>
+        <p class="home-hero__sub">Strata connects curious learners with expert creators. Structured courses, clear paths, real knowledge — built by anyone who has something to share.</p>
+        <div class="hero-search">
+          <input type="text" placeholder="What do you want to learn today?">
+          <button>Search →</button>
+        </div>
+        <div class="hero-stats">
+          <div>
+            <div class="hero-stat__num">2,400+</div>
+            <div class="hero-stat__label">Courses available</div>
+          </div>
+          <div>
+            <div class="hero-stat__num">840</div>
+            <div class="hero-stat__label">Expert creators</div>
+          </div>
+          <div>
+            <div class="hero-stat__num">94k</div>
+            <div class="hero-stat__label">Active learners</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="featured-mini-card">
+        <div class="fmc-img" style="background: linear-gradient(135deg, #1D4ED8 0%, #1e3a8a 50%, #0f172a 100%); position:relative; overflow:hidden;">
+          <div style="position:absolute;top:14px;right:14px;width:60px;height:60px;border:1px solid rgba(255,255,255,0.15);transform:rotate(20deg);"></div>
+          <div style="position:absolute;top:28px;right:28px;width:60px;height:60px;border:1px solid rgba(255,255,255,0.08);transform:rotate(20deg);"></div>
+          <div style="position:absolute;bottom:32px;left:14px;font-size:22px;font-weight:700;font-family:var(--font-display);color:rgba(255,255,255,0.12);letter-spacing:-1px;">ML</div>
+          <div class="fmc-img-label">Module 03 · Neural Networks</div>
+        </div>
+        <div class="fmc-body">
+          <div class="fmc-title">Deep Learning Fundamentals</div>
+          <div class="fmc-creator">Dr. Sarah Chen · 6 modules · 42 chapters</div>
+          <div class="divider"></div>
+          <div class="fmc-footer" style="margin-top:12px">
+            <span class="badge badge-blue">Machine Learning</span>
+            <span style="font-size:11px;color:var(--text-muted)">324 enrolled</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="categories-bar">
+      <span class="cat-label">Browse by</span>
+      <div class="cat-chip active">All</div>
+      <div class="cat-chip">Technology</div>
+      <div class="cat-chip">Science</div>
+      <div class="cat-chip">Design</div>
+      <div class="cat-chip">Business</div>
+      <div class="cat-chip">Mathematics</div>
+      <div class="cat-chip">Creative Writing</div>
+      <div class="cat-chip">Photography</div>
+      <div class="cat-chip">Music</div>
+      <div class="cat-chip">Philosophy</div>
+      <div class="cat-chip">Languages</div>
+      <div class="cat-chip">Finance</div>
+    </div>
+
+    <div class="home-content">
+
+      <div class="section-header">
+        <div>
+          <div class="section-label" style="margin-bottom:4px">Trending this week</div>
+          <h2 class="section-title">Featured courses</h2>
+        </div>
+        <a href="#" class="section-link">View all →</a>
+      </div>
+
+      <div class="course-grid">
+        <div class="course-card">
+          <div class="cc-tag">Machine Learning</div>
+          <div class="cc-title">Deep Learning Fundamentals</div>
+          <div class="cc-creator">Dr. Sarah Chen</div>
+          <div class="cc-footer">
+            <div class="cc-meta"><span>6 modules</span><span>42 chapters</span></div>
+            <div class="cc-level">Intermediate</div>
+          </div>
+        </div>
+        <div class="course-card">
+          <div class="cc-tag">Web Development</div>
+          <div class="cc-title">Modern Web Development with React &amp; Node</div>
+          <div class="cc-creator">Alex Rivera</div>
+          <div class="cc-footer">
+            <div class="cc-meta"><span>8 modules</span><span>61 chapters</span></div>
+            <div class="cc-level">Beginner</div>
+          </div>
+        </div>
+        <div class="course-card">
+          <div class="cc-tag">Photography</div>
+          <div class="cc-title">The Art of Photography: Composition &amp; Light</div>
+          <div class="cc-creator">Maya Patel</div>
+          <div class="cc-footer">
+            <div class="cc-meta"><span>5 modules</span><span>38 chapters</span></div>
+            <div class="cc-level">All levels</div>
+          </div>
+        </div>
+        <div class="course-card">
+          <div class="cc-tag">Computer Science</div>
+          <div class="cc-title">Data Structures &amp; Algorithms in Depth</div>
+          <div class="cc-creator">James Wright</div>
+          <div class="cc-footer">
+            <div class="cc-meta"><span>10 modules</span><span>74 chapters</span></div>
+            <div class="cc-level">Advanced</div>
+          </div>
+        </div>
+        <div class="course-card">
+          <div class="cc-tag">Creative Writing</div>
+          <div class="cc-title">Creative Writing: From Ideas to First Draft</div>
+          <div class="cc-creator">Priya Sharma</div>
+          <div class="cc-footer">
+            <div class="cc-meta"><span>7 modules</span><span>52 chapters</span></div>
+            <div class="cc-level">Beginner</div>
+          </div>
+        </div>
+        <div class="course-card">
+          <div class="cc-tag">Finance</div>
+          <div class="cc-title">Financial Modeling &amp; Valuation</div>
+          <div class="cc-creator">Robert Kim</div>
+          <div class="cc-footer">
+            <div class="cc-meta"><span>6 modules</span><span>44 chapters</span></div>
+            <div class="cc-level">Intermediate</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div>
+          <div class="section-label" style="margin-bottom:4px">Who's teaching</div>
+          <h2 class="section-title">Top creators</h2>
+        </div>
+        <a href="#" class="section-link">See all creators →</a>
+      </div>
+
+      <div class="creators-grid">
+        <div class="creator-card">
+          <div class="creator-avatar">SC</div>
+          <div><div class="creator-name">Dr. Sarah Chen</div><div class="creator-sub">6 courses · 324 students</div></div>
+        </div>
+        <div class="creator-card">
+          <div class="creator-avatar">AR</div>
+          <div><div class="creator-name">Alex Rivera</div><div class="creator-sub">4 courses · 142 students</div></div>
+        </div>
+        <div class="creator-card">
+          <div class="creator-avatar">MP</div>
+          <div><div class="creator-name">Maya Patel</div><div class="creator-sub">3 courses · 89 students</div></div>
+        </div>
+        <div class="creator-card">
+          <div class="creator-avatar">JW</div>
+          <div><div class="creator-name">James Wright</div><div class="creator-sub">2 courses · 234 students</div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════════════
+       SCREEN 2 · EXPLORE
+  ══════════════════════════════════════════════════════ -->
+  <div class="screen" id="screen-explore">
+    <div class="explore-layout">
+
+      <aside class="explore-sidebar">
+        <div class="filter-group">
+          <div class="filter-group__title">Category</div>
+          <div class="filter-option"><div class="fo-left"><div class="fo-box checked"></div><span class="fo-label">Technology</span></div><span class="fo-count">412</span></div>
+          <div class="filter-option"><div class="fo-left"><div class="fo-box"></div><span class="fo-label">Science</span></div><span class="fo-count">218</span></div>
+          <div class="filter-option"><div class="fo-left"><div class="fo-box"></div><span class="fo-label">Design</span></div><span class="fo-count">176</span></div>
+          <div class="filter-option"><div class="fo-left"><div class="fo-box"></div><span class="fo-label">Business</span></div><span class="fo-count">309</span></div>
+          <div class="filter-option"><div class="fo-left"><div class="fo-box checked"></div><span class="fo-label">Mathematics</span></div><span class="fo-count">87</span></div>
+          <div class="filter-option"><div class="fo-left"><div class="fo-box"></div><span class="fo-label">Creative Writing</span></div><span class="fo-count">64</span></div>
+          <div class="filter-option"><div class="fo-left"><div class="fo-box"></div><span class="fo-label">Photography</span></div><span class="fo-count">51</span></div>
+        </div>
+        <div class="filter-group">
+          <div class="filter-group__title">Level</div>
+          <div class="filter-option"><div class="fo-left"><div class="fo-box"></div><span class="fo-label">Beginner</span></div><span class="fo-count">284</span></div>
+          <div class="filter-option"><div class="fo-left"><div class="fo-box checked"></div><span class="fo-label">Intermediate</span></div><span class="fo-count">196</span></div>
+          <div class="filter-option"><div class="fo-left"><div class="fo-box"></div><span class="fo-label">Advanced</span></div><span class="fo-count">112</span></div>
+        </div>
+        <div class="filter-group">
+          <div class="filter-group__title">Duration</div>
+          <div class="filter-option"><div class="fo-left"><div class="fo-box"></div><span class="fo-label">Under 3 hours</span></div></div>
+          <div class="filter-option"><div class="fo-left"><div class="fo-box checked"></div><span class="fo-label">3 – 10 hours</span></div></div>
+          <div class="filter-option"><div class="fo-left"><div class="fo-box"></div><span class="fo-label">10+ hours</span></div></div>
+        </div>
+        <div class="filter-group">
+          <div class="filter-group__title">Price</div>
+          <div class="filter-option"><div class="fo-left"><div class="fo-box"></div><span class="fo-label">Free</span></div></div>
+          <div class="filter-option"><div class="fo-left"><div class="fo-box checked"></div><span class="fo-label">Paid</span></div></div>
+        </div>
+      </aside>
+
+      <main class="explore-main">
+        <div class="explore-toolbar">
+          <span class="et-count"><strong>499</strong> courses found</span>
+          <div class="et-right">
+            <select class="sort-select">
+              <option>Most popular</option>
+              <option>Newest first</option>
+              <option>Highest rated</option>
+            </select>
+            <div class="view-toggle">
+              <button class="view-btn active">≡ List</button>
+              <button class="view-btn">⊞ Grid</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="explore-list">
+
+          <div class="explore-card">
+            <div>
+              <div class="ec-tag">Machine Learning</div>
+              <div class="ec-title">Deep Learning Fundamentals</div>
+              <div class="ec-desc">A rigorous introduction to neural networks, backpropagation, and modern deep learning architectures. Build genuine intuition through theory and hands-on implementation.</div>
+              <div class="ec-footer">
+                <span>Dr. Sarah Chen</span><span>·</span>
+                <span>6 modules · 42 chapters</span><span>·</span>
+                <span class="badge badge-default">Intermediate</span>
+              </div>
+            </div>
+            <div class="ec-right">
+              <span class="badge badge-blue">Trending</span>
+              <div><div class="ec-count">324 enrolled</div><button class="btn btn-outline btn-sm">Enroll</button></div>
+            </div>
+          </div>
+
+          <div class="explore-card">
+            <div>
+              <div class="ec-tag">Web Development</div>
+              <div class="ec-title">Modern Web Development with React &amp; Node</div>
+              <div class="ec-desc">From zero to production-ready. Cover React fundamentals, state management, Node.js APIs, database design, and deployment in one comprehensive course.</div>
+              <div class="ec-footer">
+                <span>Alex Rivera</span><span>·</span>
+                <span>8 modules · 61 chapters</span><span>·</span>
+                <span class="badge badge-default">Beginner</span>
+              </div>
+            </div>
+            <div class="ec-right">
+              <span class="badge badge-green">New</span>
+              <div><div class="ec-count">142 enrolled</div><button class="btn btn-outline btn-sm">Enroll</button></div>
+            </div>
+          </div>
+
+          <div class="explore-card">
+            <div>
+              <div class="ec-tag">Computer Science</div>
+              <div class="ec-title">Data Structures &amp; Algorithms in Depth</div>
+              <div class="ec-desc">Master the fundamental building blocks of computer science. Trees, graphs, dynamic programming, and complexity analysis with detailed problem breakdowns.</div>
+              <div class="ec-footer">
+                <span>James Wright</span><span>·</span>
+                <span>10 modules · 74 chapters</span><span>·</span>
+                <span class="badge badge-default">Advanced</span>
+              </div>
+            </div>
+            <div class="ec-right">
+              <span class="badge badge-orange">Popular</span>
+              <div><div class="ec-count">234 enrolled</div><button class="btn btn-outline btn-sm">Enroll</button></div>
+            </div>
+          </div>
+
+          <div class="explore-card">
+            <div>
+              <div class="ec-tag">Finance</div>
+              <div class="ec-title">Financial Modeling &amp; Valuation</div>
+              <div class="ec-desc">Build financial models from scratch using industry-standard methodologies. DCF, LBO, comps, and scenario analysis with real company case studies.</div>
+              <div class="ec-footer">
+                <span>Robert Kim</span><span>·</span>
+                <span>6 modules · 44 chapters</span><span>·</span>
+                <span class="badge badge-default">Intermediate</span>
+              </div>
+            </div>
+            <div class="ec-right">
+              <span class="badge badge-default">Finance</span>
+              <div><div class="ec-count">103 enrolled</div><button class="btn btn-outline btn-sm">Enroll</button></div>
+            </div>
+          </div>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════════════
+       SCREEN 3 · COURSE DETAIL
+  ══════════════════════════════════════════════════════ -->
+  <div class="screen" id="screen-course">
+
+    <div class="course-header">
+      <div class="breadcrumb">
+        <a href="#">Explore</a><span>/</span>
+        <a href="#">Machine Learning</a><span>/</span>
+        Deep Learning Fundamentals
+      </div>
+
+      <div class="course-header-grid">
+        <div>
+          <div class="ch-tag">Machine Learning</div>
+          <h1 class="ch-title">Deep Learning<br>Fundamentals</h1>
+          <p class="ch-desc">A rigorous introduction to neural networks, backpropagation, and modern deep learning architectures. Build genuine intuition through theory and hands-on implementation.</p>
+          <div class="course-meta-row">
+            <div class="cmi"><span>By</span><strong>Dr. Sarah Chen</strong></div>
+            <div class="cmi"><strong>6</strong>&nbsp;modules</div>
+            <div class="cmi"><strong>42</strong>&nbsp;chapters</div>
+            <div class="cmi"><strong>~18</strong>&nbsp;hours</div>
+            <div class="cmi"><strong>324</strong>&nbsp;enrolled</div>
+            <span class="badge badge-default">Intermediate</span>
+          </div>
+        </div>
+
+        <div class="cta-card">
+          <div class="cta-price">Free <sub>to start</sub></div>
+          <button class="btn btn-primary btn-full btn-lg">Enroll now →</button>
+          <div class="cta-guarantee">Start for free. Unlock all chapters with a Pro plan.</div>
+          <div class="cta-divider"></div>
+          <div class="cta-module-list">
+            <div class="cta-mod"><div class="cta-mod-num">1</div>Foundations of Neural Networks</div>
+            <div class="cta-mod"><div class="cta-mod-num">2</div>Backpropagation &amp; Optimization</div>
+            <div class="cta-mod"><div class="cta-mod-num">3</div>Convolutional Networks</div>
+            <div class="cta-mod"><div class="cta-mod-num">4</div>Recurrent Networks &amp; Attention</div>
+            <div class="cta-mod"><div class="cta-mod-num">5</div>Transformers &amp; Large Models</div>
+            <div class="cta-mod"><div class="cta-mod-num">6</div>Capstone Project</div>
+          </div>
+          <button class="btn btn-ghost btn-full btn-sm" style="margin-top:10px">Preview first chapter →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="course-body">
+      <div class="tab-bar" id="course-tabs">
+        <div class="tab-item active" data-panel="panel-overview">Overview</div>
+        <div class="tab-item" data-panel="panel-curriculum">Curriculum</div>
+        <div class="tab-item" data-panel="panel-creator">Creator</div>
+        <div class="tab-item" data-panel="panel-discussion">Discussion</div>
+      </div>
+
+      <!-- Overview panel -->
+      <div class="tab-panel active" id="panel-overview">
+      <div class="section-label" style="margin-bottom:12px">What you will learn</div>
+      <div class="learn-grid">
+        <div class="learn-item">Understand the mathematical foundations of neural networks</div>
+        <div class="learn-item">Implement backpropagation from scratch in NumPy</div>
+        <div class="learn-item">Build and train CNNs for image recognition tasks</div>
+        <div class="learn-item">Work with recurrent networks and sequence models</div>
+        <div class="learn-item">Understand the Transformer architecture in depth</div>
+        <div class="learn-item">Fine-tune pre-trained large language models</div>
+        <div class="learn-item">Evaluate and diagnose model performance issues</div>
+        <div class="learn-item">Deploy trained models to production environments</div>
+      </div>
+      </div>
+
+      <!-- Curriculum panel -->
+      <div class="tab-panel" id="panel-curriculum">
+      <div class="section-label" style="margin-bottom:14px">Curriculum</div>
+
+      <div class="curriculum-module">
+        <div class="cm-header">
+          <div class="cm-header-left">
+            <span class="cm-num">MODULE 01</span>
+            <span class="cm-title">Foundations of Neural Networks</span>
+          </div>
+          <div class="cm-meta"><span>7 chapters</span><span>~3 hrs</span></div>
+        </div>
+        <div class="chapter-row" style="font-weight:600;"><div class="ch-icon">▼</div>What is a neural network?<span class="ch-dur">30 min</span></div>
+        <div class="sub-chapter-row"><div class="ch-icon">▶</div>Biological inspiration<span class="ch-dur">12 min</span></div>
+        <div class="sub-chapter-row"><div class="ch-icon">▶</div>Artificial neurons<span class="ch-dur">18 min</span></div>
+        <div class="chapter-row"><div class="ch-icon">▶</div>Perceptrons and activation functions<span class="ch-dur">24 min</span></div>
+        <div class="chapter-row"><div class="ch-icon">▶</div>Loss functions and gradient descent<span class="ch-dur">31 min</span></div>
+        <div class="chapter-row locked"><div class="ch-icon">🔒</div>The forward pass — step by step<span class="ch-dur">22 min</span></div>
+        <div class="chapter-row locked"><div class="ch-icon">🔒</div>Building your first network in NumPy<span class="ch-dur">40 min</span></div>
+        <div class="chapter-row locked"><div class="ch-icon">🔒</div>Quiz: Module 01 knowledge check<span class="ch-dur">—</span></div>
+        <div class="chapter-row locked"><div class="ch-icon">🔒</div>Project: Implement a perceptron from scratch<span class="ch-dur">—</span></div>
+      </div>
+
+      <div class="curriculum-module">
+        <div class="cm-header">
+          <div class="cm-header-left">
+            <span class="cm-num">MODULE 02</span>
+            <span class="cm-title">Backpropagation &amp; Optimization</span>
+          </div>
+          <div class="cm-meta"><span>8 chapters</span><span>~4 hrs</span></div>
+        </div>
+        <div class="chapter-row locked"><div class="ch-icon">🔒</div>The chain rule, revisited<span class="ch-dur">20 min</span></div>
+        <div class="chapter-row locked"><div class="ch-icon">🔒</div>Computing gradients manually<span class="ch-dur">35 min</span></div>
+        <div class="chapter-row locked"><div class="ch-icon">🔒</div>Implementing backprop in code<span class="ch-dur">45 min</span></div>
+      </div>
+
+      <div class="curriculum-module">
+        <div class="cm-header">
+          <div class="cm-header-left">
+            <span class="cm-num">MODULE 03</span>
+            <span class="cm-title">Convolutional Networks</span>
+          </div>
+          <div class="cm-meta"><span>7 chapters</span><span>~3.5 hrs</span></div>
+        </div>
+        <div class="chapter-row locked"><div class="ch-icon">🔒</div>Why convolutions?<span class="ch-dur">15 min</span></div>
+        <div class="chapter-row locked"><div class="ch-icon">🔒</div>Filters, feature maps, and pooling<span class="ch-dur">28 min</span></div>
+      </div>
+      </div><!-- end panel-curriculum -->
+
+      <!-- Creator panel -->
+      <div class="tab-panel" id="panel-creator">
+        <div class="section-label" style="margin-bottom:16px">About the creator</div>
+        <div style="display:flex;align-items:flex-start;gap:20px;padding:20px;border:1px solid var(--border);background:var(--surface);margin-bottom:24px;">
+          <div style="width:56px;height:56px;background:var(--bg);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:var(--text-muted);flex-shrink:0;">SC</div>
+          <div>
+            <div style="font-size:15px;font-weight:700;margin-bottom:4px;">Dr. Sarah Chen</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">6 courses &middot; 324 students &middot; Machine Learning researcher</div>
+            <p style="font-size:13px;color:var(--text-muted);line-height:1.65;">Dr. Sarah Chen is a machine learning researcher and educator with over a decade of experience building neural network systems. She holds a PhD from MIT and has published extensively on deep learning architectures. Her courses emphasise rigorous fundamentals over shortcut tutorials.</p>
+          </div>
+        </div>
+      </div><!-- end panel-creator -->
+
+      <!-- Discussion panel -->
+      <div class="tab-panel" id="panel-discussion">
+        <div class="section-label" style="margin-bottom:16px">Discussion &mdash; 12 threads</div>
+        <div style="display:flex;flex-direction:column;gap:1px;border:1px solid var(--border);">
+          <div style="background:var(--white);padding:16px 20px;border-bottom:1px solid var(--border);">
+            <div style="font-size:13px;font-weight:600;margin-bottom:4px;">How does ReLU handle negative values during backprop?</div>
+            <div style="font-size:11px;color:var(--text-muted);">Posted by <strong>Marcus T.</strong> &middot; 3 replies &middot; 2 days ago</div>
+          </div>
+          <div style="background:var(--white);padding:16px 20px;border-bottom:1px solid var(--border);">
+            <div style="font-size:13px;font-weight:600;margin-bottom:4px;">Confused about the difference between batch and layer normalisation</div>
+            <div style="font-size:11px;color:var(--text-muted);">Posted by <strong>Aisha N.</strong> &middot; 7 replies &middot; 4 days ago</div>
+          </div>
+          <div style="background:var(--white);padding:16px 20px;">
+            <div style="font-size:13px;font-weight:600;margin-bottom:4px;">Module 01 project — sharing my NumPy perceptron implementation</div>
+            <div style="font-size:11px;color:var(--text-muted);">Posted by <strong>Jin L.</strong> &middot; 12 replies &middot; 1 week ago</div>
+          </div>
+        </div>
+        <button class="btn btn-outline btn-sm" style="margin-top:16px;">+ Start a new thread</button>
+      </div><!-- end panel-discussion -->
+
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════════════
+       SCREEN 4 · LEARNING VIEW
+  ══════════════════════════════════════════════════════ -->
+  <div class="screen" id="screen-learn">
+    <div class="learn-layout">
+
+      <aside class="learn-sidebar">
+        <div class="ls-header">
+          <div class="ls-course-name">Deep Learning Fundamentals</div>
+          <div class="ls-progress-row">
+            <div class="progress-track" style="flex:1"><div class="progress-fill" style="width:35%"></div></div>
+            <span class="ls-pct">35%</span>
+          </div>
+        </div>
+
+        <div class="ls-list">
+          <div class="ls-module">
+            <div class="ls-module-header"><span>Module 01 · Foundations</span><span>4 / 7</span></div>
+            <div class="ls-chapter done" style="font-weight:600;"><div class="ls-check" style="border:none;background:transparent;color:inherit;font-size:12px;">▼</div>What is a neural network?</div>
+            <div class="ls-sub-chapter done"><div class="ls-check">✓</div>Biological inspiration</div>
+            <div class="ls-sub-chapter done"><div class="ls-check">✓</div>Artificial neurons</div>
+            <div class="ls-chapter done"><div class="ls-check">✓</div>Perceptrons and activation functions</div>
+            <div class="ls-chapter done"><div class="ls-check">✓</div>Loss functions and gradient descent</div>
+            <div class="ls-chapter active"><div class="ls-check">→</div>The forward pass — step by step</div>
+            <div class="ls-chapter"><div class="ls-check"></div>Building your first network in NumPy</div>
+            <div class="ls-chapter"><div class="ls-check"></div>Quiz: Module 01 check</div>
+            <div class="ls-chapter"><div class="ls-check"></div>Project: Implement a perceptron</div>
+          </div>
+          <div class="ls-module">
+            <div class="ls-module-header"><span>Module 02 · Backprop</span><span>0 / 8</span></div>
+            <div class="ls-chapter"><div class="ls-check"></div>The chain rule, revisited</div>
+            <div class="ls-chapter"><div class="ls-check"></div>Computing gradients manually</div>
+            <div class="ls-chapter"><div class="ls-check"></div>Implementing backprop in code</div>
+            <div class="ls-chapter"><div class="ls-check"></div>Vanishing gradients &amp; solutions</div>
+          </div>
+          <div class="ls-module">
+            <div class="ls-module-header"><span>Module 03 · CNNs</span><span>0 / 7</span></div>
+            <div class="ls-chapter"><div class="ls-check"></div>Why convolutions?</div>
+            <div class="ls-chapter"><div class="ls-check"></div>Filters, feature maps, pooling</div>
+          </div>
+        </div>
+      </aside>
+
+      <div class="learn-main">
+        <div class="learn-topbar">
+          <div class="lt-nav">
+            <button class="btn btn-ghost btn-sm">← Prev</button>
+            <span>Module 01</span>
+            <span style="color:var(--border-strong)">›</span>
+            <span class="lt-current">Chapter 4 — The forward pass</span>
+          </div>
+          <div class="lt-actions">
+            <button class="btn btn-ghost btn-sm">Bookmark</button>
+            <button class="btn btn-primary btn-sm">Next chapter →</button>
+          </div>
+        </div>
+
+        <div class="learn-content">
+          <div class="lc-label">Module 01 · Chapter 04</div>
+          <h1 class="lc-title">The forward pass — step by step</h1>
+
+          <div class="lc-body">
+            <p>The forward pass is the process by which data moves through a neural network from input to output. Understanding it precisely is essential before we can understand how learning actually happens.</p>
+
+            <h3>Setting up the notation</h3>
+
+            <p>Let's define a network with <em>L</em> layers. Each layer <em>l</em> has a weight matrix <strong>W</strong><sup>l</sup> and a bias vector <strong>b</strong><sup>l</sup>. For a given input, the computation at each layer is a linear transformation followed by a non-linear activation.</p>
+
+<div class="code-block"><span class="cm"># Forward pass through a single layer</span>
+<span class="kw">def</span> forward_layer(x, W, b):
+    z = W @ x + b         <span class="cm"># linear combination</span>
+    a = relu(z)           <span class="cm"># non-linear activation</span>
+    <span class="kw">return</span> a, z           <span class="cm"># return both for backprop cache</span>
+
+<span class="kw">def</span> relu(z):
+    <span class="kw">return</span> np.maximum(<span class="num">0</span>, z)</div>
+
+            <div class="callout">
+              <strong>Key insight:</strong> We store the intermediate value <em>z</em> (the pre-activation) alongside the output because we'll need it during backpropagation. This stored data is called the "forward pass cache."
+            </div>
+
+            <h3>The full network pass</h3>
+
+            <p>Stacking multiple layers, the forward pass computes a function composition — the output of one layer feeds directly into the next. This is precisely what it means for a network to be "deep."</p>
+
+<div class="code-block"><span class="kw">def</span> forward(x, params):
+    cache = []
+    a = x
+    <span class="kw">for</span> W, b <span class="kw">in</span> params:
+        a, z = forward_layer(a, W, b)
+        cache.append((a, z))   <span class="cm"># save everything</span>
+    <span class="kw">return</span> a, cache            <span class="cm"># output + all intermediates</span></div>
+
+            <p>The final <code style="background:var(--bg);padding:1px 5px;font-family:monospace;font-size:13px">a</code> is the network's prediction. The <code style="background:var(--bg);padding:1px 5px;font-family:monospace;font-size:13px">cache</code> will be consumed during backpropagation to compute gradients at every layer.</p>
+          </div>
+
+          <div class="lc-footer">
+            <button class="btn btn-primary btn-lg">Mark complete &amp; continue →</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════════════
+       SCREEN 5 · CREATOR STUDIO
+  ══════════════════════════════════════════════════════ -->
+  <div class="screen" id="screen-creator">
+    <div class="creator-layout">
+
+      <aside class="creator-sidebar">
+        <div class="cs-group">
+          <div class="cs-group-label">Overview</div>
+          <div class="cs-item active"><div class="cs-dot"></div>Dashboard</div>
+          <div class="cs-item"><div class="cs-dot"></div>Analytics</div>
+          <div class="cs-item"><div class="cs-dot"></div>Revenue</div>
+        </div>
+        <div class="cs-group" style="border-top:1px solid var(--border);padding-top:16px">
+          <div class="cs-group-label">Content</div>
+          <div class="cs-item"><div class="cs-dot"></div>My Courses</div>
+          <div class="cs-item"><div class="cs-dot"></div>Course Editor</div>
+          <div class="cs-item"><div class="cs-dot"></div>Media Library</div>
+        </div>
+        <div class="cs-group" style="border-top:1px solid var(--border);padding-top:16px">
+          <div class="cs-group-label">Community</div>
+          <div class="cs-item"><div class="cs-dot"></div>Discussions</div>
+          <div class="cs-item"><div class="cs-dot"></div>Students</div>
+        </div>
+        <div class="cs-group" style="border-top:1px solid var(--border);padding-top:16px">
+          <div class="cs-group-label">Account</div>
+          <div class="cs-item"><div class="cs-dot"></div>Profile &amp; Bio</div>
+          <div class="cs-item"><div class="cs-dot"></div>Settings</div>
+        </div>
+      </aside>
+
+      <main class="creator-main">
+
+        <div class="creator-topbar">
+          <div>
+            <div class="section-label" style="margin-bottom:4px">Creator Studio</div>
+            <div class="creator-greeting">Good morning, Dr. Chen</div>
+          </div>
+          <button class="btn btn-primary">+ New course</button>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="sc-label">Total students</div>
+            <div class="sc-value">324</div>
+            <div class="sc-delta up">+18 this week</div>
+          </div>
+          <div class="stat-card">
+            <div class="sc-label">Active courses</div>
+            <div class="sc-value">4</div>
+            <div class="sc-delta neutral">2 in draft</div>
+          </div>
+          <div class="stat-card">
+            <div class="sc-label">Avg. completion</div>
+            <div class="sc-value">68%</div>
+            <div class="sc-delta up">+4% vs last month</div>
+          </div>
+          <div class="stat-card">
+            <div class="sc-label">Revenue (MTD)</div>
+            <div class="sc-value">$2.4k</div>
+            <div class="sc-delta up">+12% vs last month</div>
+          </div>
+        </div>
+
+        <div class="table-wrap" style="margin-top:20px">
+          <div class="table-topbar">
+            <span class="table-topbar-title">Your courses</span>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-ghost btn-sm">Filter</button>
+              <button class="btn btn-outline btn-sm">Export</button>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Course</th>
+                <th>Status</th>
+                <th>Modules</th>
+                <th>Students</th>
+                <th>Completion</th>
+                <th>Last updated</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <div class="t-course-name">Deep Learning Fundamentals</div>
+                  <div class="t-course-meta">6 modules · 42 chapters</div>
+                </td>
+                <td><span class="status published">Published</span></td>
+                <td>6</td>
+                <td>324</td>
+                <td>
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <div class="progress-track" style="width:80px"><div class="progress-fill" style="width:68%"></div></div>
+                    <span style="font-size:11px;color:var(--text-muted)">68%</span>
+                  </div>
+                </td>
+                <td style="font-size:12px;color:var(--text-muted)">2 days ago</td>
+                <td><div class="row-actions"><button class="btn btn-ghost btn-sm">Edit</button><button class="btn btn-outline btn-sm">View</button></div></td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="t-course-name">Introduction to PyTorch</div>
+                  <div class="t-course-meta">4 modules · 28 chapters</div>
+                </td>
+                <td><span class="status published">Published</span></td>
+                <td>4</td>
+                <td>187</td>
+                <td>
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <div class="progress-track" style="width:80px"><div class="progress-fill" style="width:74%"></div></div>
+                    <span style="font-size:11px;color:var(--text-muted)">74%</span>
+                  </div>
+                </td>
+                <td style="font-size:12px;color:var(--text-muted)">1 week ago</td>
+                <td><div class="row-actions"><button class="btn btn-ghost btn-sm">Edit</button><button class="btn btn-outline btn-sm">View</button></div></td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="t-course-name">Statistics for ML Engineers</div>
+                  <div class="t-course-meta">5 modules · 36 chapters (3 complete)</div>
+                </td>
+                <td><span class="status draft">Draft</span></td>
+                <td>3 / 5</td>
+                <td style="color:var(--text-light)">—</td>
+                <td style="font-size:12px;color:var(--text-light)">Not published</td>
+                <td style="font-size:12px;color:var(--text-muted)">Today</td>
+                <td><div class="row-actions"><button class="btn btn-ghost btn-sm">Edit</button><button class="btn btn-primary btn-sm">Publish</button></div></td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="t-course-name">Probability &amp; Information Theory</div>
+                  <div class="t-course-meta">8 modules · 58 chapters</div>
+                </td>
+                <td><span class="status review">In Review</span></td>
+                <td>8</td>
+                <td style="color:var(--text-light)">—</td>
+                <td style="font-size:12px;color:var(--text-light)">Pending review</td>
+                <td style="font-size:12px;color:var(--text-muted)">3 days ago</td>
+                <td><div class="row-actions"><button class="btn btn-ghost btn-sm">Edit</button><button class="btn btn-outline btn-sm">View</button></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════════════
+       SCREEN 5B · COURSE EDITOR
+  ══════════════════════════════════════════════════════ -->
+  <div class="screen" id="screen-creator-editor">
+    <div class="creator-layout">
+      
+      <aside class="creator-sidebar">
+        <div class="cs-group">
+          <div class="cs-group-label">Back to Studio</div>
+          <div class="cs-item" onclick="show('creator', document.querySelectorAll('.s-tab')[4])"><div class="cs-dot" style="opacity:0"></div>← Dashboard</div>
+        </div>
+        <div class="cs-group" style="border-top:1px solid var(--border);padding-top:16px">
+          <div class="cs-group-label">Course Outline</div>
+          <div class="cs-item active"><div class="cs-dot"></div>Module 1: Foundations</div>
+          <div class="cs-item"><div class="cs-dot"></div>Module 2: Backprop</div>
+          <div class="cs-item"><div class="cs-dot"></div>Module 3: CNNs</div>
+        </div>
+      </aside>
+
+      <main class="creator-main" style="padding: 40px 52px;">
+        <div class="editor-header">
+          <div>
+            <div class="section-label" style="margin-bottom:4px">Course Editor</div>
+            <h1 class="editor-title">Deep Learning Fundamentals</h1>
+          </div>
+          <div style="display:flex;gap:12px">
+            <button class="btn btn-outline">Preview</button>
+            <button class="btn btn-primary">Save Changes</button>
+          </div>
+        </div>
+
+        <div class="callout" style="margin-bottom: 32px;">
+          <strong>HTML Chapter Upload:</strong> Strata supports raw HTML uploads for individual chapters. There is no grid builder—simply upload your self-contained HTML files (like <code>chapter.html</code>) containing your lesson content, interactive elements, and custom scripts.
+        </div>
+
+        <div class="module-edit-card">
+          <div class="mec-header">
+            <div class="mec-title">Module 01 · Foundations of Neural Networks</div>
+            <button class="btn btn-ghost btn-sm">+ Add Chapter</button>
+          </div>
+          <div class="mec-body">
+
+            <!-- Ch 1: Parent chapter (has sub-chapters, no direct upload zone) -->
+            <div class="chapter-upload-row">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="badge badge-default">Ch 1</span>
+                <div class="cur-title">What is a neural network?</div>
+                <span style="font-size:11px;color:var(--text-light);margin-left:4px;">2 sub-chapters</span>
+              </div>
+              <div class="cur-actions">
+                <button class="btn btn-ghost btn-sm">+ Sub-chapter</button>
+                <button class="btn btn-ghost btn-sm" style="color:var(--error)">Delete</button>
+              </div>
+            </div>
+
+            <!-- Sub-chapter 1.1 -->
+            <div class="sub-chapter-upload-row">
+              <div class="cur-info">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span class="badge badge-default">1.1</span>
+                  <div class="cur-title">Biological inspiration</div>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <span style="font-size:11px;color:var(--text-muted);">12 min</span>
+                  <button class="btn btn-ghost btn-sm" style="color:var(--error);padding-right:0;">Delete</button>
+                </div>
+              </div>
+              <div class="upload-zone has-file">
+                <div class="file-chip">
+                  <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
+                  01_bio_intro.html
+                  <span class="file-chip-remove">×</span>
+                </div>
+                <div class="upload-text" style="margin-top:6px">Uploaded successfully</div>
+              </div>
+            </div>
+
+            <!-- Sub-chapter 1.2 -->
+            <div class="sub-chapter-upload-row">
+              <div class="cur-info">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span class="badge badge-default">1.2</span>
+                  <div class="cur-title">Artificial neurons</div>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <span style="font-size:11px;color:var(--text-muted);">18 min</span>
+                  <button class="btn btn-ghost btn-sm" style="color:var(--error);padding-right:0;">Delete</button>
+                </div>
+              </div>
+              <div class="upload-zone has-file">
+                <div class="file-chip">
+                  <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
+                  02_artificial.html
+                  <span class="file-chip-remove">×</span>
+                </div>
+                <div class="upload-text" style="margin-top:6px">Uploaded successfully</div>
+              </div>
+            </div>
+
+            <!-- Ch 2: Standalone chapter with upload zone (file uploaded) -->
+            <div class="chapter-upload-row has-upload">
+              <div class="cur-info">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span class="badge badge-default">Ch 2</span>
+                  <div class="cur-title">Perceptrons and activation functions</div>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <span style="font-size:11px;color:var(--text-muted);">24 min</span>
+                  <div class="cur-actions">
+                    <button class="btn btn-ghost btn-sm">+ Sub-chapter</button>
+                    <button class="btn btn-ghost btn-sm" style="color:var(--error)">Delete</button>
+                  </div>
+                </div>
+              </div>
+              <div class="upload-zone has-file">
+                <div class="file-chip">
+                  <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
+                  02_perceptrons.html
+                  <span class="file-chip-remove">×</span>
+                </div>
+                <div class="upload-text" style="margin-top:6px">Uploaded successfully</div>
+              </div>
+            </div>
+
+            <!-- Ch 3: Standalone chapter with upload zone (no file yet) -->
+            <div class="chapter-upload-row has-upload">
+              <div class="cur-info">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span class="badge badge-default">Ch 3</span>
+                  <div class="cur-title">Loss functions and gradient descent</div>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <span style="font-size:11px;color:var(--text-light);">No file uploaded</span>
+                  <div class="cur-actions">
+                    <button class="btn btn-ghost btn-sm">+ Sub-chapter</button>
+                    <button class="btn btn-ghost btn-sm" style="color:var(--error)">Delete</button>
+                  </div>
+                </div>
+              </div>
+              <div class="upload-zone">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color:var(--text-light)"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                <div class="upload-text"><strong>Click to upload</strong> or drag &amp; drop<br>Self-contained HTML file</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <button class="btn btn-outline btn-full" style="margin-top: 16px;">+ Add New Module</button>
+
+      </main>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════════════
+       SCREEN 6 · DESIGN SYSTEM
+  ══════════════════════════════════════════════════════ -->
+  <div class="screen" id="screen-design">
+    <div class="ds-content">
+      <div class="ds-title">Design System</div>
+      <p class="ds-sub">The visual language behind Strata. Structured, editorial, purposeful.</p>
+
+      <!-- Colors -->
+      <div class="ds-section">
+        <div class="ds-section-title">Color Palette</div>
+        <div class="swatch-grid">
+          <div class="swatch"><div class="swatch-block" style="background:#F1EFE9;border:1px solid var(--border)"></div><div class="swatch-name">Background</div><div class="swatch-value">--bg · #F1EFE9</div></div>
+          <div class="swatch"><div class="swatch-block" style="background:#FFFFFF;border:1px solid var(--border)"></div><div class="swatch-name">White</div><div class="swatch-value">--white · #FFFFFF</div></div>
+          <div class="swatch"><div class="swatch-block" style="background:#141210"></div><div class="swatch-name">Text</div><div class="swatch-value">--text · #141210</div></div>
+          <div class="swatch"><div class="swatch-block" style="background:#7A766E"></div><div class="swatch-name">Muted</div><div class="swatch-value">--text-muted · #7A766E</div></div>
+          <div class="swatch"><div class="swatch-block" style="background:#1D4ED8"></div><div class="swatch-name">Accent</div><div class="swatch-value">--accent · #1D4ED8</div></div>
+        </div>
+        <div class="swatch-grid">
+          <div class="swatch"><div class="swatch-block" style="background:#FAFAF7;border:1px solid var(--border)"></div><div class="swatch-name">Surface</div><div class="swatch-value">--surface · #FAFAF7</div></div>
+          <div class="swatch"><div class="swatch-block" style="background:#D9D5CE;border:1px solid var(--border)"></div><div class="swatch-name">Border</div><div class="swatch-value">--border · #D9D5CE</div></div>
+          <div class="swatch"><div class="swatch-block" style="background:#B5B0A7"></div><div class="swatch-name">Border Strong</div><div class="swatch-value">--border-strong · #B5B0A7</div></div>
+          <div class="swatch"><div class="swatch-block" style="background:#EEF2FF"></div><div class="swatch-name">Accent Light</div><div class="swatch-value">--accent-light · #EEF2FF</div></div>
+          <div class="swatch"><div class="swatch-block" style="background:#059669"></div><div class="swatch-name">Success</div><div class="swatch-value">--success · #059669</div></div>
+        </div>
+        <div class="swatch-grid" style="margin-top:1px">
+          <div class="swatch"><div class="swatch-block" style="background:#D97706"></div><div class="swatch-name">Warning</div><div class="swatch-value">--warning · #D97706</div></div>
+          <div class="swatch"><div class="swatch-block" style="background:#DC2626"></div><div class="swatch-name">Error</div><div class="swatch-value">--error · #DC2626</div></div>
+          <div class="swatch"><div class="swatch-block" style="background:#ABA79F"></div><div class="swatch-name">Text Light</div><div class="swatch-value">--text-light · #ABA79F</div></div>
+          <div class="swatch"><div class="swatch-block" style="background:#7A766E"></div><div class="swatch-name">Text Muted</div><div class="swatch-value">--text-muted · #7A766E</div></div>
+          <div class="swatch"><div class="swatch-block" style="background:#1E40AF"></div><div class="swatch-name">Accent Text</div><div class="swatch-value">--accent-text · #1E40AF</div></div>
+        </div>
+      </div>
+
+      <!-- Typography -->
+      <div class="ds-section">
+        <div class="ds-section-title">Type Scale — two typefaces only</div>
+        <div class="type-row">
+          <span class="tr-label">Display</span>
+          <span class="tr-sample" style="font-family:var(--font-display);font-size:48px;font-weight:600;letter-spacing:-1.5px;line-height:1">Learn anything.</span>
+          <span class="tr-spec">Fraunces 600 · 48px · −1.5px tracking</span>
+        </div>
+        <div class="type-row">
+          <span class="tr-label">Heading 1</span>
+          <span class="tr-sample" style="font-family:var(--font-display);font-size:32px;font-weight:600;letter-spacing:-0.8px">Course title goes here</span>
+          <span class="tr-spec">Fraunces 600 · 32px</span>
+        </div>
+        <div class="type-row">
+          <span class="tr-label">Heading 2</span>
+          <span class="tr-sample" style="font-family:var(--font-display);font-size:22px;font-weight:600;letter-spacing:-0.5px">Section heading</span>
+          <span class="tr-spec">Fraunces 600 · 22px</span>
+        </div>
+        <div class="type-row">
+          <span class="tr-label">Body Large</span>
+          <span class="tr-sample" style="font-size:16px;font-weight:300;color:var(--text-muted)">Strata connects curious learners with expert creators. Structured courses, clear paths, real knowledge.</span>
+          <span class="tr-spec">Mulish 300 · 16px</span>
+        </div>
+        <div class="type-row">
+          <span class="tr-label">Body</span>
+          <span class="tr-sample" style="font-size:14px">Standard body text for descriptions, labels, and general UI content throughout the platform.</span>
+          <span class="tr-spec">Mulish 400 · 14px</span>
+        </div>
+        <div class="type-row">
+          <span class="tr-label">Body Small</span>
+          <span class="tr-sample" style="font-size:12px;color:var(--text-muted)">324 students enrolled · 6 modules · ~18 hours · Intermediate</span>
+          <span class="tr-spec">Mulish 400 · 12px</span>
+        </div>
+        <div class="type-row">
+          <span class="tr-label">Label / Tag</span>
+          <span class="tr-sample" style="font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--text-light)">Machine Learning · Trending this week</span>
+          <span class="tr-spec">Mulish 700 · 10px · +1.2px tracked</span>
+        </div>
+      </div>
+
+      <!-- Buttons & Badges -->
+      <div class="ds-section">
+        <div class="ds-section-title">Components</div>
+
+        <div class="comp-section">
+          <div class="comp-label">Buttons — three variants, three sizes</div>
+          <div class="comp-row">
+            <button class="btn btn-primary btn-lg">Enroll now →</button>
+            <button class="btn btn-primary">Get started</button>
+            <button class="btn btn-primary btn-sm">Enroll</button>
+            <button class="btn btn-outline">View course</button>
+            <button class="btn btn-ghost">Learn more</button>
+          </div>
+        </div>
+
+        <div class="comp-section">
+          <div class="comp-label">Badges</div>
+          <div class="comp-row">
+            <span class="badge badge-blue">Machine Learning</span>
+            <span class="badge badge-green">Published</span>
+            <span class="badge badge-orange">Draft</span>
+            <span class="badge badge-red">Archived</span>
+            <span class="badge badge-default">Intermediate</span>
+            <span class="badge badge-default">42 chapters</span>
+          </div>
+        </div>
+
+        <div class="comp-section">
+          <div class="comp-label">Design Principles</div>
+          <div class="principle-grid">
+            <div class="principle">
+              <div class="principle-title">No rounded corners</div>
+              <div class="principle-desc">Every element uses sharp 90° corners. Structure through geometry, not softness. Consistency creates confidence.</div>
+            </div>
+            <div class="principle">
+              <div class="principle-title">Borders over shadows</div>
+              <div class="principle-desc">Groups and containers are defined by 1px hairlines, never drop shadows. Clean, predictable, scalable to any background.</div>
+            </div>
+            <div class="principle">
+              <div class="principle-title">Accent used sparingly</div>
+              <div class="principle-desc">Blue appears on CTAs, active states, and key data only. The eye is drawn to exactly what matters.</div>
+            </div>
+            <div class="principle">
+              <div class="principle-title">Type does the work</div>
+              <div class="principle-desc">Hierarchy is achieved through size, weight, and tracking — not color. Two typefaces; no more, no less.</div>
+            </div>
+            <div class="principle">
+              <div class="principle-title">Warm, not cold</div>
+              <div class="principle-desc">The background is a warm linen tone, not pure white or grey. It reads as paper — appropriate for a learning context.</div>
+            </div>
+            <div class="principle">
+              <div class="principle-title">Dense but breathable</div>
+              <div class="principle-desc">Information density is high where needed (tables, curricula) but always balanced with deliberate vertical rhythm and spacing.</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+
+  <script>
+    function show(id, btn) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.s-tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('screen-' + id).classList.add('active');
+      btn.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    // Category chips
+    document.querySelectorAll('.cat-chip').forEach(c => {
+      c.addEventListener('click', () => {
+        document.querySelectorAll('.cat-chip').forEach(x => x.classList.remove('active'));
+        c.classList.add('active');
+      });
+    });
+
+    // Course page tabs — with panel switching
+    document.querySelectorAll('.tab-item[data-panel]').forEach(t => {
+      t.addEventListener('click', () => {
+        const bar = t.closest('.tab-bar');
+        bar.querySelectorAll('.tab-item').forEach(x => x.classList.remove('active'));
+        t.classList.add('active');
+        const panelId = t.getAttribute('data-panel');
+        // hide all sibling panels
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        if (panelId) {
+          const panel = document.getElementById(panelId);
+          if (panel) panel.classList.add('active');
+        }
+      });
+    });
+    // Legacy tab-items without data-panel (no-op active toggle only)
+    document.querySelectorAll('.tab-item:not([data-panel])').forEach(t => {
+      t.addEventListener('click', () => {
+        t.closest('.tab-bar').querySelectorAll('.tab-item').forEach(x => x.classList.remove('active'));
+        t.classList.add('active');
+      });
+    });
+
+    // Sidebar chapter click & Checkboxes (learn view)
+    document.querySelectorAll('.ls-check').forEach(check => {
+      check.addEventListener('click', (e) => {
+        e.stopPropagation(); // prevent activating the chapter
+        const row = check.closest('.ls-chapter, .ls-sub-chapter');
+        row.classList.toggle('done');
+        if (row.classList.contains('done')) {
+          check.innerText = '✓';
+        } else {
+          check.innerText = row.classList.contains('active') ? '→' : '';
+        }
+      });
+    });
+
+    document.querySelectorAll('.ls-chapter, .ls-sub-chapter').forEach(ch => {
+      ch.addEventListener('click', () => {
+        document.querySelectorAll('.ls-chapter, .ls-sub-chapter').forEach(x => {
+          x.classList.remove('active');
+          const c = x.querySelector('.ls-check');
+          if (c && !x.classList.contains('done')) c.innerText = '';
+        });
+        ch.classList.add('active');
+        const c = ch.querySelector('.ls-check');
+        if (c && !ch.classList.contains('done')) c.innerText = '→';
+      });
+    });
+
+    // Curriculum Module Chapter Expand/Collapse
+    document.querySelectorAll('.chapter-row').forEach(row => {
+      row.addEventListener('click', () => {
+        let next = row.nextElementSibling;
+        const icon = row.querySelector('.ch-icon');
+        let isCollapsed = false;
+        if (icon && icon.innerText === '▼') {
+          icon.innerText = '▶';
+          isCollapsed = true;
+        } else if (icon && icon.innerText === '▶' && next && next.classList.contains('sub-chapter-row')) {
+          icon.innerText = '▼';
+          isCollapsed = false;
+        } else {
+          return; // No toggle needed
+        }
+        
+        while (next && next.classList.contains('sub-chapter-row')) {
+          next.style.display = isCollapsed ? 'none' : 'flex';
+          next = next.nextElementSibling;
+        }
+      });
+    });
+
+    // Creator nav
+    document.querySelectorAll('.cs-item').forEach(item => {
+      item.addEventListener('click', () => {
+        item.closest('aside').querySelectorAll('.cs-item').forEach(x => x.classList.remove('active'));
+        item.classList.add('active');
+      });
+    });
+
+    // Filter checkboxes (Explore View)
+    document.querySelectorAll('.filter-option').forEach(opt => {
+      opt.addEventListener('click', () => {
+        const box = opt.querySelector('.fo-box');
+        if (box) box.classList.toggle('checked');
+      });
+    });
+    
+    // File upload simulation (Course Editor)
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('.file-chip-remove')) {
+        const zone = e.target.closest('.upload-zone');
+        if (zone) {
+          zone.classList.remove('has-file');
+          zone.innerHTML = `<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color:var(--text-light)"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            <div class="upload-text"><strong>Click to upload</strong> or drag and drop<br>HTML file for this chapter</div>`;
+        }
+      } else if (e.target.closest('.upload-zone:not(.has-file)')) {
+        const zone = e.target.closest('.upload-zone');
+        if (zone) {
+          zone.classList.add('has-file');
+          zone.innerHTML = `
+            <div class="file-chip">
+              <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
+              uploaded_file.html
+              <span class="file-chip-remove">×</span>
+            </div>
+            <div class="upload-text" style="margin-top:8px">File uploaded successfully.</div>
+          `;
+        }
+      }
+    });
+
+    // View toggle
+    document.querySelectorAll('.view-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        btn.closest('.view-toggle').querySelectorAll('.view-btn').forEach(x => x.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+  </script>
+
+</body>
+</html>
